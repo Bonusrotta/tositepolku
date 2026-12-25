@@ -663,7 +663,7 @@ function setTheme(t){
 (function(){
  const b=document.createElement('button');b.type='button';b.className='theme';
  const side=document.querySelector('aside');side.insertBefore(b,side.querySelector('nav').nextSibling);
- let t='dark';try{t=localStorage.getItem(THEME)||'dark'}catch{}
+ let t='light';try{t=localStorage.getItem(THEME)||'light'}catch{}
  setTheme(t);
  b.onclick=()=>{const n=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(n);try{localStorage.setItem(THEME,n)}catch{}};
 })();
