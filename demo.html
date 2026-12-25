@@ -5,8 +5,10 @@
 <title>Tositepolku demo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--ink:#14231c;--mut:#617068;--line:#e2e8e3;--acc:#1f5c43;--acc2:#dff0b8;--onacc:#fff;--side:#12251d;--out:#d9a35b;--warn:#7c4d00;--warnbg:#fff0d2;--shadow:0 1px 2px #0b1f1510,0 8px 24px #0b1f150a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1411;--card:#17211c;--ink:#e9f1ec;--mut:#9cafa4;--line:#29382f;--acc:#8ed4ae;--acc2:#24402f;--onacc:#0b1a12;--side:#09100d;--out:#e0ad68;--warn:#ffd48d;--warnbg:#3b2d12;--shadow:none;color-scheme:dark}}
+:root{--bg:#0d1411;--card:#17211c;--ink:#e9f1ec;--mut:#9cafa4;--line:#29382f;--acc:#8ed4ae;--acc2:#24402f;--onacc:#0b1a12;--side:#09100d;--out:#e0ad68;--warn:#ffd48d;--warnbg:#3b2d12;--shadow:none;color-scheme:dark}
+:root[data-theme=light]{--bg:#f4f6f3;--card:#fff;--ink:#14231c;--mut:#617068;--line:#e2e8e3;--acc:#1f5c43;--acc2:#dff0b8;--onacc:#fff;--side:#12251d;--out:#d9a35b;--warn:#7c4d00;--warnbg:#fff0d2;--shadow:0 1px 2px #0b1f1510,0 8px 24px #0b1f150a;color-scheme:light}
+.theme{margin-top:auto;background:none;color:#e8f1ec;border-color:#ffffff33;text-align:left}.theme+small,aside .theme~small{margin-top:0}
+@media(max-width:760px){.theme{position:absolute;top:10px;right:12px;margin:0;padding:5px 10px;font-size:13px}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:230px;background:var(--side);color:#e8f1ec;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
 .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px}.brand i{font-style:normal;background:#dff0b8;color:#12251d;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
@@ -32,7 +34,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 8px 
 #print{display:none}@media print{aside,main{display:none}body{background:#fff;color:#000}#print{display:block;padding:10mm;font-size:12pt}#print table{margin:16px 0}#print td,#print th{color:#000;border-color:#999}}
 @media(max-width:760px){.split{grid-template-columns:1fr}aside{position:sticky;top:0;width:auto;z-index:2;padding:12px;gap:8px}nav{flex-direction:row;overflow-x:auto}aside small{display:none}main{margin:0;padding:16px}.chart{gap:4px}}
 </style>
-<style>@media(prefers-color-scheme:light){:root{--bg:#eef1f6;--ink:#16233f;--mut:#566078;--line:#ccd3e0;--acc:#2447c9;--acc2:#ffe9a0;--side:#16233f}}</style><style>@media print{body>a{display:none}}</style></head>
+<style>:root{--bg:#0d1323;--card:#171f36;--ink:#e9eef9;--mut:#9ea9c4;--line:#2b3654;--acc:#93abff;--acc2:#3a3319;--onacc:#0c1226;--side:#080d19}:root[data-theme=light]{--bg:#eef1f6;--card:#fff;--ink:#16233f;--mut:#566078;--line:#ccd3e0;--acc:#2447c9;--acc2:#ffe9a0;--onacc:#fff;--side:#16233f}</style><style>@media print{body>a{display:none}}</style></head>
 <body><a href="index.html" style="position:fixed;right:12px;bottom:12px;z-index:99;background:#16233f;color:#fff;padding:8px 14px;border-radius:6px;font:14px system-ui;text-decoration:none">Takaisin etusivulle</a>
 <aside>
 <div class="brand"><i>T</i> Tositepolku</div>
@@ -226,7 +228,7 @@ tx(){
  ${r.ccy!=='EUR'?`<input data-f="eur" inputmode="decimal" size="10" placeholder="Euroina" aria-label="Euromäärä" value="${r.eur==null?'':(Math.abs(r.eur)/100).toFixed(2)}">`:''}
  ${r.acc==='1700'&&r.orig>0?`<select data-f="inv" aria-label="Lasku"><option value="">Valitse lasku</option>${S.inv.filter(i=>!i.void&&(openSum(i)>0||i.no===r.inv)).map(i=>`<option value="${esc(i.no)}"${i.no===r.inv?' selected':''}>${esc(i.no+' '+i.cust.name)}</option>`).join('')}</select>`:''}
  <input data-f="receipt" size="18" placeholder="Kuitin tiedostonimi tai nro" aria-label="Tosite" value="${esc(r.receipt)}">
- ${r.ok?'<small>✓ tarkistettu</small>':'<button data-ok>Hyväksy</button>'}</div></div>`).join('')||'<div class="card mut">Ei tapahtumia. Tuo tiliote yllä olevasta napista.</div>'}`;
+ ${r.ok?'<small>✓ tarkistettu</small>':r.acc==='1998'?'<small>Ei tunnistettu: valitse tili valikosta</small>':'<button data-ok>Hyväksy</button>'}</div></div>`).join('')||'<div class="card mut">Ei tapahtumia. Tuo tiliote yllä olevasta napista.</div>'}`;
 },
 man(){
  const l=rows().filter(x=>x.manual).reverse();
@@ -636,7 +638,35 @@ const GUIDE=[['inv','Laskut','Tee lasku ja tallenna PDF'],['cus','Asiakkaat','Li
 const guideSum=views.sum;
 views.sum=()=>guideSum()+`<div class="card"><h2>Mitä löytyy mistäkin</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">${GUIDE.filter(([k])=>!(isTmi()&&k==='fs')).map(([k,n,t])=>`<button data-tab="${k}" style="text-align:left"><b>${n}</b><br><small>${t}</small></button>`).join('')}</div></div>`;
 const guideTx=views.tx;
-views.tx=()=>`<div class="card"><h2>Näin tarkistat tapahtumat</h2><ol style="margin:0;padding-left:20px"><li><b>Tili:</b> jos ehdotus on oikea, paina Hyväksy. Jos on väärä, valitse oikea tili, niin se merkitään tarkistetuksi.</li><li><b>1998 Selvittämättömät:</b> ohjelma ei tunnistanut tapahtumaa. Valitse tili itse.</li><li><b>Kuitti:</b> merkitse kortin tositenumero kuittiin ja säilytä kuitti. Kirjoita kenttään numero tai tiedoston nimi vasta, kun kuitti on tallessa.</li>${S.vat?'<li><b>ALV:</b> tarkista, että kanta on sama kuin kuitissa.</li>':''}</ol></div>`+guideTx();
+views.tx=()=>`<div class="card"><h2>Näin tarkistat tapahtumat</h2><ol style="margin:0;padding-left:20px"><li><b>Tili:</b> jos ehdotus on oikea, paina Hyväksy. Jos on väärä, valitse oikea tili, niin se merkitään tarkistetuksi.</li><li><b>Ei tunnistettu (tili 1998 Selvittämättömät):</b> ohjelma ei tiedä, mihin tapahtuma kuuluu. Valitse tili valikosta jokaiselle erikseen.</li><li><b>Kuitti:</b> merkitse kortin tositenumero kuittiin ja säilytä kuitti. Kirjoita kenttään numero tai tiedoston nimi vasta, kun kuitti on tallessa.</li>${S.vat?'<li><b>ALV:</b> tarkista, että kanta on sama kuin kuitissa.</li>':''}</ol></div>`+guideTx();
+/* ---------- hyväksy kaikki ehdotukset ---------- */
+const suggested=()=>rows().filter(r=>!r.manual&&!r.ok&&r.acc!=='1998'&&r.eur!=null);
+const bulkTx=views.tx;
+views.tx=()=>{
+ const n=suggested().length,u=rows().filter(r=>!r.manual&&!r.ok&&r.acc==='1998').length;
+ const box=n||u?`<div class="card">${n?`<div class="row"><button class="pri" data-all>Hyväksy kaikki ehdotukset (${n})</button></div><p class="mut">Silmäile ehdotetut tilit ensin. Ohjelma muistaa hyväksynnät ja käyttää samoja tilejä jatkossa.</p>`:''}${u?`<p><b>${u} ${u===1?'tapahtuma':'tapahtumaa'} ilman ehdotusta.</b> Valitse tili jokaiselle erikseen valikosta. Nappi ei hyväksy näitä.</p>`:''}</div>`:'';
+ return box+bulkTx();
+};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-all]');if(!t)return;
+ const l=suggested();
+ if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Vahvista: hyväksy '+l.length;return}
+ for(const r of l){r.ok=true;if(r.acc!=='1700'&&r.who)S.rules[(r.orig>0?'+':'-')+r.who.toLowerCase().trim()]={acc:r.acc,vat:r.vat}}
+ save();$('msg').textContent='Hyväksytty '+l.length+' ehdotusta';render();
+});
+/* ---------- tumma ja vaalea tila ---------- */
+const THEME='tositepolku-teema';
+function setTheme(t){
+ document.documentElement.dataset.theme=t;
+ const b=document.querySelector('.theme');if(b)b.textContent=t==='light'?'Tumma tila':'Vaalea tila';
+}
+(function(){
+ const b=document.createElement('button');b.type='button';b.className='theme';
+ const side=document.querySelector('aside');side.insertBefore(b,side.querySelector('nav').nextSibling);
+ let t='dark';try{t=localStorage.getItem(THEME)||'dark'}catch{}
+ setTheme(t);
+ b.onclick=()=>{const n=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(n);try{localStorage.setItem(THEME,n)}catch{}};
+})();
 (function(){
  try{const t=localStorage.getItem(KEY);if(t){const j=JSON.parse(t);if(!valid(j))throw 0;S={...S,...j.S};M=j.M;S.customers=S.customers||[];S.inv=S.inv||[]}ready=true;status('Valmis')}
  catch{status('⚠️ Tallennettuja tietoja ei voitu lukea. Niitä ei ole muutettu. Palauta varmuuskopio Asetuksista.');tab='set';ready=true;$('imp').disabled=true}
