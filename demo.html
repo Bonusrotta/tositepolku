@@ -255,7 +255,7 @@ const find=k=>Object.values(M).flat().find(r=>r.key===k);
 
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.tab){tab=t.dataset.tab;render()}
+ if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0)}
  else if(t.hasAttribute('data-ok')){const r=find(t.closest('[data-k]').dataset.k);r.ok=true;if(r.acc!=='1998'&&r.acc!=='1700'&&r.who)S.rules[(r.orig>0?'+':'-')+r.who.toLowerCase().trim()]={acc:r.acc,vat:r.vat};save([r.date.slice(0,7)],true);render()}
  else if(t.dataset.del){const r=find(t.dataset.del);if(t.textContent!=='Vahvista poisto'){t.textContent='Vahvista poisto';return}const k=r.date.slice(0,7);M[k]=M[k].filter(x=>x!==r);save([k]);render()}
  else if(t.dataset.dl)download(t.dataset.dl);
@@ -631,6 +631,12 @@ document.addEventListener('submit',e=>{
  save([],true);$('msg').textContent='Tallennettu';render();
 });
 
+/* ---------- käyttöohjeet ---------- */
+const GUIDE=[['inv','Laskut','Tee lasku ja tallenna PDF'],['cus','Asiakkaat','Lisää laskutettavat'],['exp','Kulut ja tositteet','Katso, mistä kuitti puuttuu'],['tx','Pankki','Tarkista tiliotteen tapahtumat'],['man','Kirjanpito','Kirjaa se, mikä ei näy tiliotteella'],['tax','Verot','ALV- ja veroilmoituksen luvut'],['rep','Raportit','Tulos, tase, päiväkirja ja pääkirja'],['fs','Tilinpäätös','Laadi luonnos tilikauden jälkeen'],['todo','Velvoitteet','Määräajat ja muistilista'],['set','Asetukset','Yritysmuoto, tiedot ja varmuuskopio']];
+const guideSum=views.sum;
+views.sum=()=>guideSum()+`<div class="card"><h2>Mitä löytyy mistäkin</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">${GUIDE.filter(([k])=>!(isTmi()&&k==='fs')).map(([k,n,t])=>`<button data-tab="${k}" style="text-align:left"><b>${n}</b><br><small>${t}</small></button>`).join('')}</div></div>`;
+const guideTx=views.tx;
+views.tx=()=>`<div class="card"><h2>Näin tarkistat tapahtumat</h2><ol style="margin:0;padding-left:20px"><li><b>Tili:</b> jos ehdotus on oikea, paina Hyväksy. Jos on väärä, valitse oikea tili, niin se merkitään tarkistetuksi.</li><li><b>1998 Selvittämättömät:</b> ohjelma ei tunnistanut tapahtumaa. Valitse tili itse.</li><li><b>Kuitti:</b> merkitse kortin tositenumero kuittiin ja säilytä kuitti. Kirjoita kenttään numero tai tiedoston nimi vasta, kun kuitti on tallessa.</li>${S.vat?'<li><b>ALV:</b> tarkista, että kanta on sama kuin kuitissa.</li>':''}</ol></div>`+guideTx();
 (function(){
  try{const t=localStorage.getItem(KEY);if(t){const j=JSON.parse(t);if(!valid(j))throw 0;S={...S,...j.S};M=j.M;S.customers=S.customers||[];S.inv=S.inv||[]}ready=true;status('Valmis')}
  catch{status('⚠️ Tallennettuja tietoja ei voitu lukea. Niitä ei ole muutettu. Palauta varmuuskopio Asetuksista.');tab='set';ready=true;$('imp').disabled=true}
