@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Tositepolku demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#14231c;--mut:#617068;--line:#e2e8e3;--acc:#1f5c43;--acc2:#dff0b8;--onacc:#fff;--side:#12251d;--out:#d9a35b;--warn:#7c4d00;--warnbg:#fff0d2;--shadow:0 1px 2px #0b1f1510,0 8px 24px #0b1f150a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1411;--card:#17211c;--ink:#e9f1ec;--mut:#9cafa4;--line:#29382f;--acc:#8ed4ae;--acc2:#24402f;--onacc:#0b1a12;--side:#09100d;--out:#e0ad68;--warn:#ffd48d;--warnbg:#3b2d12;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+aside{position:fixed;inset:0 auto 0 0;width:230px;background:var(--side);color:#e8f1ec;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px}.brand i{font-style:normal;background:#dff0b8;color:#12251d;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+nav{display:flex;flex-direction:column;gap:4px}nav button{background:none;border:0;color:#b9ccc1;text-align:left;padding:10px 12px}nav button.on{background:#ffffff17;color:#fff;font-weight:600}
+aside small{margin-top:auto;color:#8fa89a}
+main{margin-left:230px;max-width:1100px;padding:28px 32px}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:15px;margin:0 0 12px}small,.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;overflow-x:auto;box-shadow:var(--shadow)}
+button,select,input,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:100%}
+button,.btn{cursor:pointer;display:inline-block}.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+:focus-visible,label:focus-within{outline:3px solid #6fbf97;outline-offset:2px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child>*{border-bottom:0}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}.kpi .card{margin:0}.kpi b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi .card:nth-child(4){background:var(--acc2)}.kpi .card:nth-child(4) span{color:var(--ink)}
+.chart{display:flex;gap:8px;align-items:flex-end;height:170px}.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}.bars i{width:38%;max-width:22px;border-radius:5px 5px 0 0;background:var(--acc)}.bars i+i{background:var(--out)}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--acc);margin:0 4px 0 12px}.key.o{background:var(--out)}
+.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.split .card{margin-bottom:0}.tasks{background:var(--acc2)}.tasks button{display:block;width:100%;text-align:left;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}.grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.grid .wide{grid-column:1/-1}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--acc2)}.tag.Avoin,.tag.Erääntynyt{background:var(--warnbg);color:var(--warn)}
+#print{display:none}@media print{aside,main{display:none}body{background:#fff;color:#000}#print{display:block;padding:10mm;font-size:12pt}#print table{margin:16px 0}#print td,#print th{color:#000;border-color:#999}}
+@media(max-width:760px){.split{grid-template-columns:1fr}aside{position:sticky;top:0;width:auto;z-index:2;padding:12px;gap:8px}nav{flex-direction:row;overflow-x:auto}aside small{display:none}main{margin:0;padding:16px}.chart{gap:4px}}
+</style>
+<style>@media(prefers-color-scheme:light){:root{--bg:#eef1f6;--ink:#16233f;--mut:#566078;--line:#ccd3e0;--acc:#2447c9;--acc2:#ffe9a0;--side:#16233f}}</style><style>@media print{body>a{display:none}}</style></head>
+<body><a href="index.html" style="position:fixed;right:12px;bottom:12px;z-index:99;background:#16233f;color:#fff;padding:8px 14px;border-radius:6px;font:14px system-ui;text-decoration:none">Takaisin etusivulle</a>
+<aside>
+<div class="brand"><i>T</i> Tositepolku</div>
+<nav id="nav"></nav>
+<small>Tiedot pysyvät tässä selaimessa.</small>
+</aside>
+<main>
+<header>
+<div><h1 id="title">Yleiskuva</h1><div id="status" class="mut" role="status"></div></div>
+<div class="row"><label class="btn" tabindex="0">Tuo tiliote<input type="file" id="imp" accept=".csv,.xml" multiple hidden></label><button class="pri" data-tab="inv">＋ Uusi lasku</button></div>
+</header>
+<p id="msg" role="status"></p>
+<div id="view"></div>
+</main>
+<div id="print"></div>
+<script>
+"use strict";
+const ACC={
+'1100':['Koneet ja kalusto','A'],'1700':['Myyntisaamiset','A'],'1750':['Lainasaamiset osakkaalta','A'],'1760':['Yhteisöveron ennakot','A'],'1763':['Alv-saamiset','A'],'1910':['Pankkitili','A'],'1998':['Selvittämättömät','A'],'1999':['Valuutanvaihdon siirtotili','A'],
+'2001':['Osakepääoma','E'],'2070':['SVOP-rahasto','E'],'2250':['Osingot / voitonjako','E'],
+'2400':['Lainat osakkaalta','L'],'2870':['Ostovelat','L'],'2920':['Palkkaverovelat','L'],'2939':['Alv-velka','L'],
+'3000':['Terveydenhuoltopalvelut (alv-veroton)','I',0],'3010':['Muu myynti 25,5 %','I',25.5],'3020':['Muu myynti 13,5 %','I',13.5],'3030':['Muu veroton myynti','I',0],'3600':['Korko- ja muut tuotot','I',0],
+'4000':['Ostot ja alihankinta','X',25.5],'5000':['Palkat','X',0],'5200':['Eläke- ja sivukulut (ml. YEL)','X',0],'6800':['Koneet ja ohjelmistot','X',25.5],'7000':['Toimitilakulut','X',25.5],'7200':['Puhelin ja netti','X',25.5],'7400':['Matkakulut','X',0],'7600':['Edustuskulut','X',0],'7700':['Vakuutukset','X',0],'7800':['Koulutus ja kirjallisuus','X',25.5],'8500':['Pankki- ja maksukulut','X',0],'8600':['Muut liikekulut','X',25.5],'6900':['Poistot','X',0],'9900':['Tuloverot','X',0],'2960':['Siirtovelat','L'],'2965':['Verovelat','L'],'9400':['Korkokulut','X',0]};
+const RULES=[[/wise charges|fee-|charge for|palvelumaksu/i,'8500'],[/vero.?hallinto|skatteförvalt/i,'1998'],[/elisa|telia|\bdna\b/i,'7200'],[/google|microsoft|apple\.com|github|anthropic|openai|adobe|dropbox/i,'6800'],[/\bvr\b|finnair|\bhsl\b|taxi|taksi|uber|parking|pysäk/i,'7400'],[/vakuutus|pohjola|lähitapiola|\bif\b/i,'7700'],[/\bconverted\b|muunnettu|vaihdettu/i,'1999']];
+const Y=new Date().getFullYear();
+let S={start:Y+'-01-01',end:Y+'-12-31',vat:false,name:'',rules:{}},M={},ready=false,tab='sum',filter='all';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=c=>(c/100).toLocaleString('fi-FI',{style:'currency',currency:'EUR'});
+const fd=d=>d.split('-').reverse().map(Number).join('.');
+const cents=s=>{let x=String(s).replace(/[\s\u00a0€]/g,'').replace('\u2212','-');if(x.includes(',')&&x.includes('.'))x=x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,''):x.replace(/,/g,'');const n=x===''?NaN:Number(x.replace(',','.'));return Number.isFinite(n)?Math.round(n*100):NaN};
+const rows=()=>Object.values(M).flat().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+function isoDate(s){s=String(s).trim();let m;if(m=s.match(/^(\d{4})[-\/](\d\d)[-\/](\d\d)/))return `${m[1]}-${m[2]}-${m[3]}`;if(m=s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/))return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return null}
+
+/* tallennus tähän selaimeen */
+const KEY='kirjanpitaja-v1';
+function status(t){$('status').textContent=t}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify({S,M}));status('Tallennettu '+new Date().toLocaleTimeString('fi-FI'))}
+ catch{status('⚠️ Selain ei tallentanut tietoja. Lataa varmuuskopio ennen sulkemista.')}
+}
+function valid(j){
+ const d=x=>typeof x==='string'&&isoDate(x)===x;
+ return j&&j.M&&j.S&&d(j.S.start)&&d(j.S.end)&&Object.keys(j.M).every(k=>/^\d{4}-\d\d$/.test(k))&&Object.values(j.M).flat().every(r=>d(r.date)&&(r.manual?ACC[r.debit]&&ACC[r.credit]:ACC[r.acc]));
+}
+function add(r){const k=r.date.slice(0,7);(M[k]||(M[k]=[])).push(r);return k}
+
+/* kirjaukset */
+function split(r){const a=ACC[r.acc];const v=S.vat&&a&&(a[1]==='I'||a[1]==='X')?Number(r.vat||0):0;const t=Math.abs(r.eur);const tax=Math.round(t*v/(100+v));return{net:t-tax,tax}}
+function lines(r){
+ if(r.eur==null)return[];
+ if(r.manual)return r.tax?[[r.debit,r.eur,0],[r.credit,0,r.eur-r.tax],['2939',0,r.tax]]:[[r.debit,r.eur,0],[r.credit,0,r.eur]];
+ const {net,tax}=split(r),out=[],inc=r.eur>0,t=Math.abs(r.eur);
+ out.push(['1910',inc?t:0,inc?0:t]);
+ out.push([r.acc,inc?0:net,inc?net:0]);
+ if(tax)out.push(inc?['2939',0,tax]:['1763',tax,0]);
+ return out;
+}
+function balances(from,to){const b={};for(const r of rows()){if(r.date>to||(from&&r.date<from))continue;for(const [a,d,c] of lines(r))b[a]=(b[a]||0)+d-c}return b}
+function result(b){let i=0,x=0;for(const [a,v] of Object.entries(b)){const t=ACC[a]?.[1];if(t==='I')i-=v;if(t==='X')x+=v}return{i,x,p:i-x}}
+
+/* luokittelu */
+function guess(r){
+ const key=r.who.toLowerCase().trim(),dir=r.eur==null?r.orig:r.eur;
+ const learned=S.rules[(dir>0?'+':'-')+key];if(learned)return{...learned,sure:true};
+ const text=r.who+' '+r.text+' '+r.id;
+ for(const [re,a] of RULES)if(re.test(text))return{acc:a,vat:0,sure:false};
+ return{acc:'1998',vat:0,sure:false};
+}
+
+/* tuonti */
+function parseCSV(t){
+ t=t.replace(/^\uFEFF/,'');const d=[';',',','\t'].sort((a,b)=>t.split('\n')[0].split(b).length-t.split('\n')[0].split(a).length)[0];
+ const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===d){row.push(f);f=''}
+  else if(c==='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);out.push(row)}
+ return out.filter(r=>r.some(x=>x.trim()));
+}
+function fromCSV(t){
+ const g=parseCSV(t),h=(g.shift()||[]).map(x=>x.replace(/^"|"$/g,'').replace(/\s+/g,' ').trim().toLowerCase());
+ const col=(...n)=>n.map(x=>h.indexOf(x)).find(i=>i>=0)??-1;
+ const c={id:col('transferwise id','wise id','id','arkistointitunnus','arkistotunnus'),date:col('date','kirjauspäivä','päivämäärä','pvm','maksupäivä'),amt:col('amount','määrä','määrä euroa','summa'),ccy:col('currency','valuutta'),
+  text:col('description','selitys','kuvaus','otsikko','tapahtumalaji','teksti'),ref:col('payment reference','viite','viitenumero','maksuviite'),note:col('viesti'),payer:col('payer name','maksaja'),payee:col('payee name','saajan nimi','maksunsaaja'),name:col('merchant','saaja/maksaja','nimi'),bal:col('running balance','saldo')};
+ if(c.amt<0)c.amt=h.findIndex(x=>x.startsWith('määrä'));
+ if(c.date<0||c.amt<0)throw new Error('En tunnista sarakkeita. Kokeile CAMT.053-tiliotetta. Löytyneet sarakkeet: '+h.join(', '));
+ const v=(r,i)=>i<0?'':(r[i]||'').trim().replace(/^'|'$/g,'').trim(),seen={};
+ return g.map(r=>{const amt=cents(v(r,c.amt)),date=isoDate(v(r,c.date)),who=v(r,c.name)||(amt>0?v(r,c.payer):v(r,c.payee))||v(r,c.text),text=[...new Set([v(r,c.text),v(r,c.ref).replace(/^0+/,''),v(r,c.note)].filter(Boolean))].join(' · ');
+  let id=v(r,c.id);if(!id){const k=[date,amt,who,text,v(r,c.bal)].join('~');seen[k]=(seen[k]||0)+1;id='h:'+k+'#'+seen[k]}
+  return{id,date,orig:amt,ccy:(v(r,c.ccy)||'EUR').toUpperCase(),who,text,src:'csv'}});
+}
+function fromCAMT(t){
+ const x=new DOMParser().parseFromString(t,'application/xml');
+ const all=(n,k)=>n?[...n.getElementsByTagNameNS('*',k)]:[],one=(n,k)=>all(n,k)[0]||null,txt=n=>n?n.textContent.trim():'';
+ const entries=all(x,'Ntry');if(!entries.length)throw new Error('XML-tiedostosta ei löytynyt tiliotetapahtumia (CAMT.053).');
+ const out=[];
+ for(const e of entries){
+  const sts=txt(one(e,'Sts'));if(sts&&sts!=='BOOK')continue;
+  const amtEl=[...e.children].find(n=>n.localName==='Amt'),total=cents(txt(amtEl)),ccy=amtEl?.getAttribute('Ccy')||'';
+  const sign=txt([...e.children].find(n=>n.localName==='CdtDbtInd'))==='CRDT'?1:-1;
+  const tx=all(e,'TxDtls'),parts=tx.map(d=>cents(txt([...d.children].find(n=>n.localName==='Amt')||one(one(d,'TxAmt'),'Amt'))));
+  // koontikirjaus puretaan vain, jos erittelyn summa täsmää
+  const split=tx.length>1&&parts.every(Number.isFinite)&&parts.reduce((a,b)=>a+b,0)===total;
+  const base=txt(one(e,'AcctSvcrRef'))||txt(one(e,'NtryRef'))||txt(one(e,'EndToEndId'));
+  (split?tx:[e]).forEach((d,i)=>{
+   const p=one(d,'RltdPties'),who=txt(one(one(p,sign>0?'Dbtr':'Cdtr'),'Nm'));
+   const ref=txt(one(one(d,'CdtrRefInf'),'Ref')).replace(/^0+/,''),info=[ref,...all(d,'Ustrd').map(txt)].filter(Boolean).join(' · ')||txt(one(e,'AddtlNtryInf'));
+   out.push({id:base?base+(split?'#'+(i+1):''):'h:'+[who,info,i].join('~'),date:isoDate(txt(one(e,'BookgDt'))),orig:sign*(split?parts[i]:total),ccy,who:who||txt(one(e,'AddtlNtryInf'))||info,text:info,src:'camt'});
+  });
+ }
+ return out;
+}
+async function readText(file){
+ const buf=await file.arrayBuffer();
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{return new TextDecoder('windows-1252').decode(buf)}
+}
+$('imp').onchange=async ev=>{
+ let n=0,dup=0,bad=0;const touched=new Set();
+ try{
+  for(const file of ev.target.files){
+   const t=await readText(file),list=t.trimStart().startsWith('<')?fromCAMT(t):fromCSV(t);
+   const old=rows().filter(r=>!r.manual),seen=new Set(old.map(r=>r.key));
+   for(const r of list){
+    if(!r.date||!Number.isFinite(r.orig)||!r.orig){bad++;continue}
+    r.key=[r.id,r.ccy,r.orig,r.date].join('|');
+    if((r.id&&seen.has(r.key))||old.some(o=>o.src!==r.src&&o.date===r.date&&o.orig===r.orig&&o.ccy===r.ccy)){dup++;continue}
+    seen.add(r.key);if(!r.id)r.id='r'+Date.now()+'-'+n;
+    r.eur=r.ccy==='EUR'?r.orig:null;const g=guess(r);Object.assign(r,{acc:g.acc,vat:g.vat,ok:g.sure,receipt:''});matchInvoice(r);
+    touched.add(add(r));n++;
+   }
+  }
+  $('msg').textContent=`Tuotu ${n} tapahtumaa`+(dup?`, ${dup} ohitettiin kaksoiskappaleina`:'')+(bad?`, ${bad} riviä ei voitu lukea`:'');
+ }catch(e){$('msg').textContent=e.message}
+ if(touched.size){save([...touched]);tab='tx'}
+ ev.target.value='';render();
+};
+
+/* näkymät */
+const opts=sel=>Object.entries(ACC).filter(([k])=>k!=='1910').map(([k,a])=>`<option value="${k}"${k===sel?' selected':''}>${k} ${esc(a[0])}</option>`).join('');
+const table=(title,list,total,label)=>`<div class="card"><h2>${title}</h2><table>${list.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${eur(v)}</td></tr>`).join('')||'<tr><td class="mut">Ei kirjauksia</td></tr>'}<tr><th>${label}</th><th class="n">${eur(total)}</th></tr></table></div>`;
+function chart(){
+ const end=new Date(S.end+'T12:00:00Z'),ms=[];
+ for(let i=5;i>=0;i--){const d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-i,1,12)),k=d.toISOString().slice(0,7),r=result(balances(k+'-01',k+'-31'));ms.push({m:d.getUTCMonth()+1,i:r.i,x:r.x})}
+ const max=Math.max(1,...ms.flatMap(o=>[o.i,o.x])),h=v=>Math.max(0,v)/max*100;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2>Talouden kehitys, 6 kk</h2><small><span class="key"></span>Tuotot<span class="key o"></span>Kulut</small></div><div class="chart">${ms.map(o=>`<div title="Tuotot ${eur(o.i)}, kulut ${eur(o.x)}"><span class="bars"><i style="height:${h(o.i)}%"></i><i style="height:${h(o.x)}%"></i></span><small>${o.m}</small></div>`).join('')}</div></div>`;
+}
+function plus(d,m){const x=new Date(d+'T12:00:00Z'),last=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+m+1,0,12));return fd(last.toISOString().slice(0,10))}
+const views={
+sum(){
+ const b=balances(S.start,S.end),r=result(b),all=rows().filter(x=>x.date<=S.end);
+ const rate=Number(S.end.slice(0,4))>=2027?18:20,taxable=Math.max(0,r.p+(b['9900']||0)+Math.round((b['7600']||0)/2)),tax=Math.round(taxable*rate/100);
+ const open=all.filter(x=>!x.manual&&!x.ok).length,fx=all.filter(x=>x.eur==null).length,rc=all.filter(x=>!x.manual&&x.date>=S.start&&x.orig<0&&!x.receipt&&ACC[x.acc][1]==='X'&&x.acc!=='8500').length;
+ const year=S.end.slice(0,4),taxSales=rows().filter(x=>!x.manual&&x.eur>0&&x.date.startsWith(year)&&(x.acc==='3010'||x.acc==='3020')).reduce((s,x)=>s+x.eur,0);
+ const k=(t,v)=>`<div class="card"><span class="mut">${t}</span><b>${eur(v)}</b></div>`;
+ return `<div class="kpi">${k('Liikevaihto ja tuotot',r.i)}${k('Kulut',r.x)}${k('Tulos ennen veroja',r.p+(b['9900']||0))}${k('Arvio yhteisöverosta '+rate+' %',tax)}${k('Pankkitili kirjanpidossa',balances(null,S.end)['1910']||0)}</div>
+ ${open?`<div class="warn">${open} tapahtumaa odottaa tarkistusta (Pankki-välilehti).</div>`:''}${fx?`<div class="warn">${fx} valuuttatapahtumalta puuttuu euromäärä. Ne eivät ole vielä raporteissa.</div>`:''}${rc?`<div class="warn">${rc} kululta puuttuu tositemerkintä.</div>`:''}
+ ${!S.vat&&taxSales>1500000?`<div class="warn">Verollista myyntiä ${year}: ${eur(taxSales)}. Alv-rekisteröinnin raja on 20 000 € kalenterivuodessa.</div>`:''}
+ ${chart()}
+ <div class="card"><h2>Tilikauden ${fd(S.start)}–${fd(S.end)} määräajat</h2><table>
+ <tr><td>Tilinpäätös ja veroilmoitus 6B</td><td class="n">${plus(S.end,4)}</td></tr><tr><td>Yhtiökokous vahvistaa tilinpäätöksen</td><td class="n">${plus(S.end,6)}</td></tr><tr><td>Tilinpäätös kaupparekisterissä</td><td class="n">${plus(S.end,8)}</td></tr></table></div>
+ <p class="mut">Veroarvio on suuntaa antava: edustuskuluista vähennetään puolet, eikä poistoja tai aiempia tappioita huomioida.</p>`;
+},
+tx(){
+ let l=rows().filter(x=>!x.manual).reverse();if(filter==='open')l=l.filter(x=>!x.ok||x.eur==null);
+ return `<div class="row"><select id="flt" aria-label="Suodatin"><option value="all">Kaikki</option><option value="open"${filter==='open'?' selected':''}>Vain tarkistettavat</option></select><span class="mut">Kun vaihdat tilin, saman vastapuolen tarkistamattomat tapahtumat päivittyvät.</span></div>
+ ${l.map(r=>`<div class="card" data-k="${esc(r.key)}"><div class="row" style="justify-content:space-between"><b>${esc(r.who||'(ei nimeä)')}</b><b>${(r.orig/100).toLocaleString('fi-FI',{minimumFractionDigits:2})} ${esc(r.ccy)}</b></div><small>${fd(r.date)} · ${esc(r.text)}</small>
+ <div class="row" style="margin-top:6px"><select data-f="acc" aria-label="Tili">${opts(r.acc)}</select>
+ ${S.vat&&'IX'.includes(ACC[r.acc][1])?`<select data-f="vat" aria-label="Alv">${[0,10,13.5,14,25.5].map(v=>`<option value="${v}"${v==r.vat?' selected':''}>alv ${String(v).replace('.',',')} %</option>`).join('')}</select>`:''}
+ ${S.vat&&r.orig<0&&(ACC[r.acc][1]==='X'||r.acc==='1100')?`<select data-f="rc" aria-label="Käännetty alv"><option value="">Ei käännettyä alvia</option><option value="eu"${r.rc==='eu'?' selected':''}>Palvelu muusta EU-maasta</option><option value="non"${r.rc==='non'?' selected':''}>Palvelu EU:n ulkopuolelta</option></select>`:''}
+ ${r.ccy!=='EUR'?`<input data-f="eur" inputmode="decimal" size="10" placeholder="Euroina" aria-label="Euromäärä" value="${r.eur==null?'':(Math.abs(r.eur)/100).toFixed(2)}">`:''}
+ ${r.acc==='1700'&&r.orig>0?`<select data-f="inv" aria-label="Lasku"><option value="">Valitse lasku</option>${S.inv.filter(i=>!i.void&&(openSum(i)>0||i.no===r.inv)).map(i=>`<option value="${esc(i.no)}"${i.no===r.inv?' selected':''}>${esc(i.no+' '+i.cust.name)}</option>`).join('')}</select>`:''}
+ <input data-f="receipt" size="18" placeholder="Tositteen nimi/nro" aria-label="Tosite" value="${esc(r.receipt)}">
+ ${r.ok?'<small>✓ tarkistettu</small>':'<button data-ok>Hyväksy</button>'}</div></div>`).join('')||'<div class="card mut">Ei tapahtumia. Tuo tiliote yllä olevasta napista.</div>'}`;
+},
+man(){
+ const l=rows().filter(x=>x.manual).reverse();
+ return `<div class="card"><h2>Muistiotosite</h2><p class="mut">Avoimet laskut, alkusaldot, poistot, palkkaverot ja muut kirjaukset, joita tiliote ei kerro. Avoin myyntilasku: debet 1700, kredit myyntitili. Kun maksu näkyy tiliotteella, valitse sille tili 1700.</p>
+ <form id="mf" class="row"><input type="date" name="date" required aria-label="Päivä"><select name="debit" aria-label="Debet">${opts('1700')}</select><select name="credit" aria-label="Kredit">${opts('3000')}</select><input name="amt" inputmode="decimal" placeholder="Summa €" required><input name="text" placeholder="Selite" required><button class="pri">Kirjaa</button></form></div>
+ <div class="card"><table>${l.map(r=>`<tr><td>${fd(r.date)}<br><small>${esc(r.text)}</small></td><td>D ${r.debit} / K ${r.credit}</td><td class="n">${eur(r.eur)}</td><td>${r.inv?'':`<button data-del="${esc(r.key)}">Poista</button>`}</td></tr>`).join('')||'<tr><td class="mut">Ei muistiotositteita</td></tr>'}</table></div>`;
+},
+rep(){
+ const b=balances(S.start,S.end),r=result(b),e=balances(null,S.end),prev=result(balances(null,new Date(Date.parse(S.start)-864e5).toISOString().slice(0,10))).p;
+ const pick=(src,t,s)=>Object.keys(ACC).filter(a=>ACC[a][1]===t&&src[a]).map(a=>[a+' '+ACC[a][0],s*src[a]]);
+ const assets=pick(e,'A',1),liab=[...pick(e,'E',-1),['Aiempien tilikausien voitto/tappio',prev],['Tilikauden voitto/tappio',r.p],...pick(e,'L',-1)];
+ const sum=l=>l.reduce((s,x)=>s+x[1],0);
+ return table('Tuotot',pick(b,'I',-1),r.i,'Tuotot yhteensä')+table('Kulut',pick(b,'X',1),r.x,'Kulut yhteensä')+`<div class="card"><b>Tulos ${eur(r.p)}</b></div>`+table('Tase: vastaavaa',assets,sum(assets),'Yhteensä')+table('Tase: vastattavaa',liab,sum(liab),'Yhteensä')+
+ `<div class="row"><button data-dl="journal">Lataa päiväkirja (CSV)</button><button data-dl="ledger">Lataa pääkirja (CSV)</button></div>`;
+},
+set(){
+ return `<div class="card"><h2>Yhtiö</h2><form id="sf"><p><label>Nimi<br><input name="name" value="${esc(S.name)}"></label></p><p class="grid"><label>Y-tunnus<input name="bid" value="${esc(S.bid)}"></label><label>Osoite<input name="addr" value="${esc(S.addr)}"></label><label>IBAN<input name="iban" value="${esc(S.iban)}"></label></p><p class="row"><label>Tilikausi alkaa<br><input type="date" name="start" value="${S.start}" required></label><label>päättyy<br><input type="date" name="end" value="${S.end}" required></label></p><p><label><input type="checkbox" name="vat"${S.vat?' checked':''}> Yhtiö on alv-rekisterissä</label></p><button class="pri">Tallenna</button></form></div>
+ <div class="card"><h2>Varmuuskopio</h2><div class="row"><button data-dl="backup">Lataa varmuuskopio</button><label class="btn">Palauta varmuuskopio<input type="file" id="res" accept=".json" hidden></label></div><p class="mut">Älä tuo tai kirjoita tänne potilaiden nimiä tai muita potilastietoja. Säilytä alkuperäiset tositteet ja tiliotteet erikseen.</p></div>`;
+}};
+function render(){
+ $('nav').innerHTML=[['sum','Yleiskuva'],['inv','Laskut'],['cus','Asiakkaat'],['exp','Kulut ja tositteet'],['tx','Pankki'],['man','Kirjanpito'],['tax','Verot'],['rep','Raportit'],['fs','Tilinpäätös'],['todo','Velvoitteet'],['set','Asetukset']].map(([k,n])=>`<button data-tab="${k}"${k===tab?' class="on" aria-current="page"':''}>${n}</button>`).join('');
+ $('title').textContent={sum:'Yleiskuva',inv:'Laskut',cus:'Asiakkaat',exp:'Kulut ja tositteet',tx:'Pankki',man:'Kirjanpito',tax:'Verot',rep:'Raportit',fs:'Tilinpäätös',todo:'Velvoitteet',set:'Asetukset'}[tab];
+ $('view').innerHTML=ready?views[tab]():'';
+}
+const find=k=>Object.values(M).flat().find(r=>r.key===k);
+
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;render()}
+ else if(t.hasAttribute('data-ok')){const r=find(t.closest('[data-k]').dataset.k);r.ok=true;if(r.acc!=='1998'&&r.acc!=='1700'&&r.who)S.rules[(r.orig>0?'+':'-')+r.who.toLowerCase().trim()]={acc:r.acc,vat:r.vat};save([r.date.slice(0,7)],true);render()}
+ else if(t.dataset.del){const r=find(t.dataset.del);if(t.textContent!=='Vahvista poisto'){t.textContent='Vahvista poisto';return}const k=r.date.slice(0,7);M[k]=M[k].filter(x=>x!==r);save([k]);render()}
+ else if(t.dataset.dl)download(t.dataset.dl);
+});
+document.addEventListener('change',async e=>{
+ const el=e.target;
+ if(el.id==='flt'){filter=el.value;render();return}
+ if(el.id==='res'){
+  try{const j=JSON.parse(await el.files[0].text());if(!valid(j))throw 0;M=j.M;S={...S,...j.S};ready=true;$('imp').disabled=false;save();$('msg').textContent='Varmuuskopio palautettu';render()}
+  catch{$('msg').textContent='Varmuuskopiota ei voitu lukea.'}return}
+ const card=el.closest('[data-k]');if(!card||!el.dataset.f)return;
+ const r=find(card.dataset.k),f=el.dataset.f,touched=new Set([r.date.slice(0,7)]);
+ if(f==='receipt'){r.receipt=el.value;save([...touched]);return}
+ if(f==='inv'){r.inv=el.value;r.ok=true;save();render();return}
+ if(f==='eur'){const v=cents(el.value);r.eur=el.value.trim()&&Number.isFinite(v)?Math.sign(r.orig)*Math.abs(v):null}
+ else{
+  if(f==='acc'){r.acc=el.value;r.vat=ACC[r.acc][2]||0}else r.vat=Number(el.value);
+  r.ok=r.acc!=='1998';
+  if(r.acc!=='1700')delete r.inv;
+  const who=r.who.toLowerCase().trim();
+  if(who&&r.ok&&r.acc!=='1700'){S.rules[(r.orig>0?'+':'-')+who]={acc:r.acc,vat:r.vat};
+   for(const o of rows())if(!o.manual&&!o.ok&&o.who.toLowerCase().trim()===who&&Math.sign(o.orig)===Math.sign(r.orig)){o.acc=r.acc;o.vat=r.vat;o.ok=true;touched.add(o.date.slice(0,7))}}
+ }
+ save([...touched],true);render();
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(e.target),v=n=>String(f.get(n)||'').trim();
+ if(e.target.id==='mf'){const a=cents(v('amt'));if(!(a>0)||v('debit')===v('credit')){$('msg').textContent='Anna positiivinen summa ja kaksi eri tiliä.';return}
+  const id='m'+Date.now();save([add({manual:true,id,key:id,date:v('date'),debit:v('debit'),credit:v('credit'),eur:a,text:v('text')})]);$('msg').textContent='Kirjattu';render()}
+ if(e.target.id==='sf'){if(v('end')<v('start')){$('msg').textContent='Tilikauden loppu on ennen alkua.';return}S={...S,name:v('name'),bid:v('bid'),addr:v('addr'),iban:v('iban'),start:v('start'),end:v('end'),vat:!!f.get('vat')};save([],true);$('msg').textContent='Asetukset tallennettu';render()}
+});
+async function download(kind){
+ const num=c=>(c/100).toFixed(2).replace('.',','),cell=s=>{s=String(s);if(/^[=+\-@]/.test(s)&&!/^-?\d+,\d\d$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ let data,name;
+ if(kind==='backup'){data=JSON.stringify({S,M});name='kirjanpito-varmuuskopio.json'}
+ else{
+  const out=[];let n=0;for(const r of rows()){if(r.date<S.start||r.date>S.end||r.eur==null)continue;n++;for(const [a,d,c] of lines(r))out.push([n,r.date,a,ACC[a][0],[r.who,r.text].filter(Boolean).join(' '),num(d),num(c),r.receipt||''])}
+  if(kind==='ledger')out.sort((x,y)=>x[2].localeCompare(y[2])||x[0]-y[0]);
+  data='\uFEFF'+[['Tosite','Päivä','Tili','Tilin nimi','Selite','Debet','Kredit','Liite'],...out].map(r=>r.map(cell).join(';')).join('\r\n');
+  name=(kind==='ledger'?'paakirja':'paivakirja')+'-'+S.end.slice(0,4)+'.csv';
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:kind==='backup'?'application/json':'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---------- laskut, asiakkaat, kulut, veroyhteenveto ---------- */
+S.customers=S.customers||[];S.inv=S.inv||[];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const pct=v=>String(v).replace('.',',')+' %';
+function refno(n){const b=n.replace(/\D/g,''),w=[7,3,1];let s=0;for(let i=0;i<b.length;i++)s+=Number(b[b.length-1-i])*w[i%3];return b+((10-s%10)%10)}
+const payments=no=>Object.values(M).flat().filter(r=>!r.manual&&r.acc==='1700'&&r.inv===no&&r.eur>0);
+const openSum=i=>i.void?0:Math.max(0,i.total-payments(i.no).reduce((s,r)=>s+r.eur,0));
+const state=i=>i.void?'Mitätöity':!openSum(i)?'Maksettu':i.due<today()?'Erääntynyt':'Avoin';
+function matchInvoice(r){
+ if(r.eur==null||r.eur<=0)return;
+ const open=S.inv.filter(i=>openSum(i)>0),t=(r.text+' '+r.who).replace(/\s/g,'');
+ const byRef=open.find(i=>t.includes(i.no)||t.includes(i.ref));
+ const same=open.filter(i=>openSum(i)===r.eur);
+ const hit=byRef||(same.length===1?same[0]:null);
+ if(hit){r.acc='1700';r.vat=0;r.inv=hit.no;r.ok=!!byRef}
+}
+function invTable(list){
+ return `<table><tr><th>Lasku / asiakas</th><th>Tila</th><th class="n">Summa</th><th></th></tr>${list.map(i=>`<tr><td><b>${esc(i.no)}</b><br><small>${esc(i.cust.name)} · ${fd(i.date)}</small></td><td><span class="tag ${state(i)}">${state(i)}</span></td><td class="n">${eur(i.total)}</td><td class="n"><button data-print="${esc(i.no)}">PDF</button>${!i.void&&!payments(i.no).length?` <button data-void="${esc(i.no)}">Mitätöi</button>`:''}</td></tr>`).join('')||'<tr><td class="mut" colspan="4">Ei laskuja vielä.</td></tr>'}</table>`;
+}
+views.sum=function(){
+ const b=balances(S.start,S.end),r=result(b),all=rows().filter(x=>x.date<=S.end),open=S.inv.filter(i=>openSum(i)>0);
+ const rate=Number(S.end.slice(0,4))>=2027?18:20,tax=Math.round(Math.max(0,r.p+(b['9900']||0)+Math.round((b['7600']||0)/2))*rate/100);
+ const todo=[];const n=all.filter(x=>!x.manual&&(!x.ok||x.eur==null)).length;if(n)todo.push([n+' pankkitapahtumaa tarkistettavana','tx']);
+ const rc=all.filter(missing).length;if(rc)todo.push([rc+' kululta puuttuu tosite','exp']);
+ const late=open.filter(i=>state(i)==='Erääntynyt').length;if(late)todo.push([late+' laskua erääntynyt','inv']);
+ if(!S.name||!S.bid||!S.iban)todo.push(['Täydennä yrityksen tiedot laskutusta varten','set']);
+ const k=(t,v,s)=>`<div class="card"><span class="mut">${t}</span><b>${eur(v)}</b><small>${s}</small></div>`;
+ return `<div class="kpi">${k('Liikevaihto',r.i,'Valittu tilikausi')}${k('Avoimet laskut',open.reduce((s,i)=>s+openSum(i),0),open.length+' avointa')}${k('Kulut',r.x,'Valittu tilikausi')}${k('Tulos ennen veroja',r.p+(b['9900']||0),'Veroarvio '+rate+' %: '+eur(tax))}</div>
+ <div class="split">${chart()}<div class="card tasks"><h2>Seuraavat tehtävät</h2>${todo.map(([t,v])=>`<button data-tab="${v}">${esc(t)} →</button>`).join('')||'<p class="mut">Kaikki kunnossa.</p>'}</div></div>
+ <div class="card"><h2>Viimeisimmät laskut</h2>${invTable(S.inv.slice(-5).reverse())}</div>`;
+};
+const missing=x=>!x.manual&&x.date>=S.start&&x.date<=S.end&&x.orig<0&&!x.receipt&&ACC[x.acc][1]==='X'&&x.acc!=='8500';
+views.inv=function(){
+ return `<div class="card"><h2>Uusi lasku</h2>${S.customers.length?`<form id="if" class="grid">
+ <label>Asiakas<select name="cust">${S.customers.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('')}</select></label>
+ <label>Päiväys<input type="date" name="date" value="${today()}" required></label>
+ <label>Toimituspäivä<input type="date" name="delivery" value="${today()}" required></label>
+ <label>Maksuaika (pv)<input type="number" name="days" value="14" min="0" required></label>
+ <label class="wide">Kuvaus<input name="desc" required></label>
+ <label>Määrä<input name="qty" inputmode="decimal" value="1" required></label>
+ <label>Yksikköhinta € (alv 0 %)<input name="price" inputmode="decimal" required></label>
+ <label>Myynnin tyyppi<select name="acc">${['3000','3010','3020','3030'].map(a=>`<option value="${a}">${esc(ACC[a][0])}</option>`).join('')}</select></label>
+ <button class="pri">Luo lasku</button></form>`:'<p class="mut">Lisää ensin asiakas.</p><button data-tab="cus" class="pri">Lisää asiakas</button>'}</div>
+ <div class="card"><h2>Laskut</h2>${invTable(S.inv.slice().reverse())}</div>`;
+};
+views.cus=function(){
+ return `<div class="card"><h2>Uusi asiakas</h2><form id="cf" class="grid"><label>Nimi<input name="name" required></label><label>Y-tunnus<input name="bid"></label><label>Osoite<input name="addr" required></label><label>Sähköposti<input name="email" type="email"></label><button class="pri">Lisää</button></form><p class="mut">Älä lisää potilaita asiakkaiksi tähän sovellukseen.</p></div>
+ <div class="card"><table>${S.customers.map(c=>`<tr><td><b>${esc(c.name)}</b><br><small>${esc([c.bid,c.addr,c.email].filter(Boolean).join(' · '))}</small></td></tr>`).join('')||'<tr><td class="mut">Ei asiakkaita.</td></tr>'}</table></div>`;
+};
+views.exp=function(){
+ const l=rows().filter(x=>!x.manual&&x.orig<0&&ACC[x.acc][1]==='X').reverse();
+ return `<div class="card"><h2>Kulut ja tositteet</h2><table>${l.map(r=>`<tr data-k="${esc(r.key)}"><td><b>${esc(r.who)}</b><br><small>${fd(r.date)} · ${esc(ACC[r.acc][0])}</small></td><td class="n">${r.eur==null?'? €':eur(-r.eur)}</td><td><input data-f="receipt" aria-label="Tosite" placeholder="Tositteen nimi/nro" value="${esc(r.receipt)}"></td></tr>`).join('')||'<tr><td class="mut">Ei kuluja. Tuo tiliote.</td></tr>'}</table></div>`;
+};
+views.tax=function(){
+ const b=balances(S.start,S.end),r=result(b),rate=Number(S.end.slice(0,4))>=2027?18:20,taxable=r.p+(b['9900']||0)+Math.round((b['7600']||0)/2);
+ const months={};for(const x of rows()){if(x.date<S.start||x.date>S.end)continue;for(const [a,d,c] of lines(x))if(a==='2939'||a==='1763'){const m=months[x.date.slice(0,7)]||(months[x.date.slice(0,7)]=[0,0]);if(a==='2939')m[0]+=c-d;else m[1]+=d-c}}
+ return `<div class="card"><h2>Yhteisövero (arvio)</h2><table><tr><td>Verotettava tulo</td><td class="n">${eur(taxable)}</td></tr><tr><th>Vero ${rate} %</th><th class="n">${eur(Math.round(Math.max(0,taxable)*rate/100))}</th></tr></table></div>
+ <div class="card"><h2>Arvonlisävero kuukausittain</h2>${S.vat?`<table><tr><th>Kuukausi</th><th class="n">Myynnin vero</th><th class="n">Vähennettävä</th><th class="n">Maksettava</th></tr>${Object.keys(months).sort().map(k=>`<tr><td>${k.slice(5)}/${k.slice(0,4)}</td><td class="n">${eur(months[k][0])}</td><td class="n">${eur(months[k][1])}</td><td class="n">${eur(months[k][0]-months[k][1])}</td></tr>`).join('')||'<tr><td class="mut" colspan="4">Ei alv-kirjauksia.</td></tr>'}</table>`:'<p class="mut">Yhtiötä ei ole merkitty alv-rekisteriin (Asetukset).</p>'}</div>
+ <p class="mut">Sovellus ei lähetä ilmoituksia. Tarkista luvut ja ilmoita ne itse OmaVerossa.</p>`;
+};
+function printInvoice(no){
+ const i=S.inv.find(x=>x.no===no),s=i.seller;
+ $('print').innerHTML=`<h1>LASKU${i.void?' (MITÄTÖITY)':''}</h1><p><b>${esc(s.name)}</b><br>${esc(s.addr)}<br>Y-tunnus ${esc(s.bid)}${i.tax?'<br>Alv-numero FI'+esc(s.bid.replace(/\D/g,'')):''}</p>
+ <p><b>Laskun saaja</b><br>${esc(i.cust.name)}<br>${esc(i.cust.addr)}${i.cust.bid?'<br>Y-tunnus '+esc(i.cust.bid):''}</p>
+ <table><tr><td>Laskun numero</td><td>${esc(i.no)}</td></tr><tr><td>Päiväys</td><td>${fd(i.date)}</td></tr><tr><td>Toimituspäivä</td><td>${fd(i.delivery)}</td></tr><tr><td>Eräpäivä</td><td>${fd(i.due)}</td></tr><tr><td>Tilinumero (IBAN)</td><td>${esc(s.iban)}</td></tr><tr><td>Viitenumero</td><td>${esc(i.ref)}</td></tr></table>
+ <table><tr><th>Kuvaus</th><th class="n">Määrä</th><th class="n">á (alv 0 %)</th><th class="n">Alv</th><th class="n">Veroton</th></tr><tr><td>${esc(i.desc)}</td><td class="n">${String(i.qty).replace('.',',')}</td><td class="n">${eur(i.price)}</td><td class="n">${pct(i.rate)}</td><td class="n">${eur(i.net)}</td></tr></table>
+ <p class="n">Veroton ${eur(i.net)}<br>Arvonlisävero ${eur(i.tax)}<br><b>Maksettava ${eur(i.total)}</b></p>${i.note?'<p>'+esc(i.note)+'</p>':''}`;
+ window.print();
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.print)printInvoice(t.dataset.print);
+ if(t.dataset.void){if(t.textContent!=='Vahvista'){t.textContent='Vahvista';return}
+  const i=S.inv.find(x=>x.no===t.dataset.void);i.void=true;for(const k in M)M[k]=M[k].filter(r=>r.key!=='inv-'+i.no);save();render()}
+});
+document.addEventListener('submit',e=>{
+ const f=new FormData(e.target),v=n=>String(f.get(n)||'').trim();
+ if(e.target.id==='cf'){S.customers.push({name:v('name'),bid:v('bid'),addr:v('addr'),email:v('email')});save();$('msg').textContent='Asiakas lisätty';render()}
+ if(e.target.id==='if'){
+  if(!S.name||!S.bid||!S.addr||!S.iban){$('msg').textContent='Täytä ensin yrityksen nimi, Y-tunnus, osoite ja IBAN Asetuksissa.';return}
+  const qty=Number(v('qty').replace(',','.')),price=cents(v('price')),acc=v('acc'),date=v('date');
+  if(!(qty>0)||!(price>0)){$('msg').textContent='Tarkista määrä ja hinta.';return}
+  const rate=S.vat?ACC[acc][2]:0,net=Math.round(qty*price),tax=Math.round(net*rate/100),year=date.slice(0,4);
+  const seq=Math.max(0,...S.inv.filter(i=>i.no.startsWith(year)).map(i=>Number(i.no.slice(5))))+1,no=year+'-'+String(seq).padStart(4,'0');
+  const note=rate?'':acc==='3000'?'Arvonlisäveroton terveyden- ja sairaanhoitopalvelu, AVL 34 §.':!S.vat?'Myyjä ei ole arvonlisäverovelvollinen.':'Arvonlisäveroton myynti.';
+  S.inv.push({no,ref:refno(no),date,delivery:v('delivery'),due:addDays(date,Number(v('days'))),cust:{...S.customers[Number(v('cust'))]},seller:{name:S.name,bid:S.bid,addr:S.addr,iban:S.iban},desc:v('desc'),qty,price,acc,rate,net,tax,total:net+tax,note});
+  add({manual:true,inv:no,id:'inv-'+no,key:'inv-'+no,date,debit:'1700',credit:acc,eur:net+tax,tax,text:'Lasku '+no});
+  save();$('msg').textContent='Lasku '+no+' luotu. Paina PDF ja valitse tulostimeksi "Tallenna PDF".';render()}
+});
+/* ---------- tilinpäätös (PMA 1753/2015, mikroyritys) ---------- */
+function fsData(from,to){
+ const p=balances(from,to),e=balances(null,to),before=new Date(Date.parse(from)-864e5).toISOString().slice(0,10);
+ const g=(b,l)=>l.reduce((s,a)=>s+(b[a]||0),0),inc=l=>-g(p,l);
+ const lv=inc(['3000','3010','3020','3030']),mat=-g(p,['4000']),hlo=-g(p,['5000','5200']),poi=-g(p,['6900']),muut=-g(p,['6800','7000','7200','7400','7600','7700','7800','8500','8600']);
+ const liike=lv+mat+hlo+poi+muut,rah=inc(['3600'])-g(p,['9400']),ennen=liike+rah,vero=-g(p,['9900']),tulos=ennen+vero;
+ const koneet=g(e,['1100']),un=e['1998']||0,saam=g(e,['1700','1750','1760','1763'])+Math.max(0,un),rahat=g(e,['1910','1999']);
+ const op=-g(e,['2001']),svop=-g(e,['2070']),ed=result(balances(null,before)).p-g(e,['2250']),pitka=-g(e,['2400']),lyhyt=-g(e,['2870','2920','2939','2960','2965'])+Math.max(0,-un);
+ const oma=op+svop+ed+tulos,va=koneet+saam+rahat,vt=oma+pitka+lyhyt;
+ return{lv,mat,hlo,poi,muut,liike,rah,ennen,vero,tulos,koneet,saam,rahat,va,op,svop,ed,oma,pitka,lyhyt,vt};
+}
+function fsPeriods(){
+ const back=d=>{const x=new Date(d+'T12:00:00Z');x.setUTCFullYear(x.getUTCFullYear()-1);return x.toISOString().slice(0,10)};
+ const pe=new Date(Date.parse(S.start)-864e5).toISOString().slice(0,10),ps=back(S.start);
+ return{cur:fsData(S.start,S.end),prev:rows().some(r=>r.date<=pe)?fsData(ps,pe):null,ps,pe};
+}
+function fsWarnings(){
+ const all=rows().filter(x=>x.date<=S.end),e=balances(null,S.end),w=[],d=fsData(S.start,S.end);
+ const open=all.filter(x=>!x.manual&&(!x.ok||x.eur==null)).length;
+ if(open)w.push(open+' pankkitapahtumaa on tarkistamatta.');
+ if(e['1998'])w.push('Selvittämättömät-tilillä on saldo '+eur(e['1998'])+'.');
+ if(e['1999'])w.push('Valuutanvaihdon siirtotili ei ole nollassa.');
+ if(!S.name||!S.bid)w.push('Yhtiön nimi tai Y-tunnus puuttuu (Asetukset).');
+ if(d.va!==d.vt)w.push('Tase ei täsmää.');
+ if(d.koneet&&!d.poi)w.push('Taseessa on koneita ja kalustoa, mutta poistoja ei ole kirjattu.');
+ if(d.tulos>0&&!d.vero)w.push('Tuloveroa ei ole kirjattu (Kirjanpito: debet 9900, kredit 2965).');
+ if(d.oma<0)w.push('Oma pääoma on negatiivinen. Hallituksella on tällöin ilmoitusvelvollisuus kaupparekisteriin (OYL 20:23).');
+ return w;
+}
+function fsDoc(){
+ const {cur,prev,ps,pe}=fsPeriods(),f=S.fs||{},n=v=>v===null?'–':((v||0)/100).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const head=`<tr><th></th><th class="n">${fd(S.start)}–${fd(S.end)}</th><th class="n">${prev?fd(ps)+'–'+fd(pe):'Edellinen'}</th></tr>`;
+ const bhead=`<tr><th></th><th class="n">${fd(S.end)}</th><th class="n">${prev?fd(pe):'Edellinen'}</th></tr>`;
+ const row=(t,k,bold,always)=>{const a=cur[k],b=prev?prev[k]:null;if(!always&&!a&&!b)return'';const s=x=>bold?'<b>'+x+'</b>':x;return`<tr><td>${s(t)}</td><td class="n">${s(n(a))}</td><td class="n">${s(n(b))}</td></tr>`};
+ const h=t=>`<tr><td colspan="3"><b>${t}</b></td></tr>`;
+ const p=(t,v)=>`<p><b>${t}</b><br>${esc(v).replace(/\n/g,'<br>')}</p>`;
+ const free=cur.svop+cur.ed+cur.tulos;
+ return `<h2>${esc(S.name||'Yhtiön nimi puuttuu')}</h2><p>Y-tunnus ${esc(S.bid||'–')}<br>Tilinpäätös ${fd(S.start)}–${fd(S.end)}, euroa</p>
+<h3>Tuloslaskelma</h3><table>${head}${row('Liikevaihto','lv',1,1)}${row('Materiaalit ja palvelut','mat')}${row('Henkilöstökulut','hlo')}${row('Poistot ja arvonalentumiset','poi')}${row('Liiketoiminnan muut kulut','muut')}${row('Liikevoitto (-tappio)','liike',1,1)}${row('Rahoitustuotot ja -kulut','rah')}${row('Voitto (tappio) ennen tilinpäätössiirtoja ja veroja','ennen',1,1)}${row('Tuloverot','vero')}${row('Tilikauden voitto (tappio)','tulos',1,1)}</table>
+<h3 style="break-before:page">Tase: vastaavaa</h3><table>${bhead}${cur.koneet||prev?.koneet?h('Pysyvät vastaavat'):''}${row('Aineelliset hyödykkeet','koneet')}${h('Vaihtuvat vastaavat')}${row('Saamiset','saam')}${row('Rahat ja pankkisaamiset','rahat',0,1)}${row('Vastaavaa yhteensä','va',1,1)}</table>
+<h3>Tase: vastattavaa</h3><table>${bhead}${h('Oma pääoma')}${row('Osakepääoma','op',0,1)}${row('Sijoitetun vapaan oman pääoman rahasto','svop')}${row('Edellisten tilikausien voitto (tappio)','ed')}${row('Tilikauden voitto (tappio)','tulos',0,1)}${row('Oma pääoma yhteensä','oma',1,1)}${cur.pitka||cur.lyhyt||prev?.pitka||prev?.lyhyt?h('Vieras pääoma'):''}${row('Pitkäaikainen','pitka')}${row('Lyhytaikainen','lyhyt')}${row('Vastattavaa yhteensä','vt',1,1)}</table>
+<h3>Liitetiedot</h3><p>Tilinpäätös on laadittu pien- ja mikroyrityksiä koskevan asetuksen (1753/2015) mikroyrityksen säännösten mukaan.</p>
+${p('Henkilöstö keskimäärin tilikaudella',f.staff||'Ei täytetty')}${p('Annetut vakuudet ja vastuusitoumukset',f.coll||'Ei täytetty')}${p('Lainat ja sitoumukset lähipiirille',f.related||'Ei täytetty')}${p('Omat osakkeet',f.own||'Ei täytetty')}
+<p><b>Jakokelpoinen vapaa oma pääoma</b><br>${n(free)} euroa, josta tilikauden tulos ${n(cur.tulos)} euroa.</p>${p('Hallituksen esitys tuloksen käsittelystä',f.proposal||'Ei täytetty')}
+<div style="break-inside:avoid"><h3>Allekirjoitukset</h3>${p('Paikka ja päivä',f.place||'____________________')}<p>${(f.board||'Hallituksen jäsen').split(',').map(x=>'<br><br>______________________________<br>'+esc(x.trim())).join('')}</p></div>`;
+}
+views.fs=()=>{
+ const f=S.fs||{},w=fsWarnings(),i=(k,l,ph)=>`<p><label>${l}<br><input name="${k}" value="${esc(f[k]||'')}" placeholder="${ph}" style="width:100%"></label></p>`;
+ return `${w.length?`<div class="warn"><b>Korjaa ennen allekirjoitusta:</b><br>${w.map(esc).join('<br>')}</div>`:''}
+<div class="card"><h2>Liitetiedot</h2><form id="fsf">${i('staff','Henkilöstö keskimäärin','esim. 0')}${i('coll','Vakuudet ja vastuusitoumukset','esim. Ei ole')}${i('related','Lainat ja sitoumukset lähipiirille','esim. Ei ole')}${i('own','Omat osakkeet','esim. Yhtiöllä ei ole omia osakkeita')}${i('proposal','Hallituksen esitys tuloksen käsittelystä','esim. Tulos siirretään voitto- ja tappiotilille, osinkoa ei jaeta')}${i('place','Paikka ja päivä','esim. Helsinki 15.3.2027')}${i('board','Hallituksen jäsenet (pilkulla eroteltuna)','Nimi')}<button class="pri">Tallenna</button></form></div>
+<div class="card" style="overflow:auto">${fsDoc()}</div>
+<div class="row"><button data-fs="print" class="pri">Tulosta tai tallenna PDF</button></div>
+<p class="mut">Luonnos. Tarkista sisältö ennen kuin allekirjoitat ja ilmoitat sen. Ohjelma ei lähetä tilinpäätöstä viranomaisille eikä tee tilinpäätöksen tase-erittelyjä.</p>`;
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-fs]')){$('print').innerHTML=fsDoc();window.print()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='fsf')return;e.preventDefault();S.fs=Object.fromEntries(new FormData(e.target));save([],true);$('msg').textContent='Liitetiedot tallennettu';render()});
+/* ---------- käännetty alv ---------- */
+const baseLines=lines;
+lines=function(r){
+ if(r.rc&&S.vat&&!r.manual&&r.eur!=null&&r.eur<0&&ACC[r.acc]&&(ACC[r.acc][1]==='X'||r.acc==='1100')){const t=-r.eur,v=Math.round(t*25.5/100);return[['1910',0,t],[r.acc,t,0],['1763',v,0],['2939',0,v]]}
+ return baseLines(r);
+};
+document.addEventListener('change',e=>{const el=e.target,card=el.closest('[data-k]');if(el.dataset.f!=='rc'||!card)return;e.stopImmediatePropagation();const r=find(card.dataset.k);r.rc=el.value;if(el.value)r.vat=0;save([r.date.slice(0,7)],true);render()},true);
+
+/* ---------- alv-ilmoituksen ja veroilmoituksen aineisto ---------- */
+const lastDay=(y,m)=>new Date(Date.UTC(y,m,0,12)).toISOString().slice(0,10);
+function vatPeriods(){
+ const len={m:1,q:3,y:12}[S.vatPeriod||'m'],y0=Number(S.start.slice(0,4)),y1=Number(S.end.slice(0,4)),out=[];
+ for(let y=y0;y<=y1;y++)for(let m=1;m<=12;m+=len){
+  const from=y+'-'+String(m).padStart(2,'0')+'-01',to=lastDay(y,m+len-1);if(to<S.start||from>S.end)continue;
+  const due=len===12?lastDay(y+1,2):new Date(Date.UTC(y,m+len-1+1,12,12)).toISOString().slice(0,10);
+  out.push({from,to,due,label:len===12?String(y):len===3?`${(m+2)/3}. neljännes ${y}`:`${m}/${y}`});
+ }
+ return out;
+}
+function vatReturn(from,to){
+ const o={s255:0,s135:0,s10:0,eu:0,euBase:0,ded:0};
+ for(const r of rows()){
+  if(r.date<from||r.date>to||r.eur==null)continue;
+  const l=lines(r),out=l.reduce((s,[a,d,c])=>a==='2939'?s+c-d:s,0),ded=l.reduce((s,[a,d,c])=>a==='1763'?s+d-c:s,0);
+  o.ded+=ded;if(!out)continue;
+  if(r.rc==='eu'){o.eu+=out;o.euBase+=-r.eur;continue}
+  const inv=r.inv&&r.manual?(S.inv||[]).find(i=>i.no===r.inv):null,rate=r.rc?25.5:inv?inv.rate:r.manual?ACC[r.credit]?.[2]||25.5:Number(r.vat);
+  o[rate===10?'s10':rate===13.5||rate===14?'s135':'s255']+=out;
+ }
+ o.pay=o.s255+o.s135+o.s10+o.eu-o.ded;return o;
+}
+function vatCard(){
+ if(!S.vat)return '<div class="card"><h2>ALV-ilmoitus</h2><p class="mut">Yhtiötä ei ole merkitty alv-rekisteriin (Asetukset). Rekisteröityminen on pakollista, kun verollinen liikevaihto ylittää 20 000 € kalenterivuodessa. Huomaa, että ulkomaisista palveluostoista voi syntyä ilmoitettavaa käännettyä veroa, vaikka yhtiö ei olisi rekisterissä. Ohjelma ei laske sitä.</p></div>';
+ const p=S.vatPeriod||'m';
+ return `<div class="card" style="overflow:auto"><h2>ALV-ilmoituksen luvut</h2><p><label>Verokausi <select id="vp">${[['m','Kuukausi'],['q','Neljännesvuosi'],['y','Vuosi']].map(([k,n])=>`<option value="${k}"${k===p?' selected':''}>${n}</option>`).join('')}</select></label></p>
+ ${vatPeriods().map(q=>{const v=vatReturn(q.from,q.to);const empty=!v.pay&&!v.ded&&!v.eu;return `<details${empty?'':' open'}><summary>${q.label}, ilmoita viimeistään ${fd(q.due)}${empty?' (ei toimintaa)':''}</summary><table>${[['Vero kotimaan myynnistä 25,5 %',v.s255],['Vero kotimaan myynnistä 13,5 %',v.s135],['Vero kotimaan myynnistä 10 %',v.s10],['Vero palveluostoista muista EU-maista',v.eu],['Palveluostot muista EU-maista',v.euBase],['Verokauden vähennettävä vero',v.ded],[v.pay<0?'Palautukseen oikeuttava vero':'Maksettava vero',Math.abs(v.pay)]].map(([n,x])=>`<tr><td>${n}</td><td class="n">${eur(x)}</td></tr>`).join('')}</table></details>`}).join('')}
+ <p class="mut">Syötä luvut OmaVeroon. Jos määräpäivä on viikonloppu tai pyhä, se siirtyy seuraavaan arkipäivään. Verottomia terveyspalveluja ei ilmoiteta 0-verokannan liikevaihtona. Jos yhtiöllä on sekä verotonta että verollista toimintaa, tarkista vähennettävä vero: ohjelma vähentää sen kokonaan. EU-tavaraostot, maahantuonti, rakennusalan käännetty vero ja 0-verokannan myynti eivät ole mukana.</p></div>`;
+}
+function taxData(){
+ const d=fsData(S.start,S.end),b=balances(S.start,S.end),half=Math.round((b['7600']||0)/2),booked=b['9900']||0;
+ const taxable=d.ennen+half,rate=Number(S.end.slice(0,4))>=2027?18:20;
+ return{d,b,half,booked,taxable,rate,tax:Math.round(Math.max(0,taxable)*rate/100)};
+}
+function taxDoc(){
+ const t=taxData(),{d,b}=t,tr=(n,v)=>`<tr><td>${esc(n)}</td><td class="n">${eur(v)}</td></tr>`;
+ const acc=(type,sign)=>Object.keys(ACC).filter(a=>ACC[a][1]===type&&b[a]&&a!=='9900').map(a=>tr(a+' '+ACC[a][0],sign*b[a])).join('')||tr('Ei kirjauksia',0);
+ return `<h3>${esc(S.name||'')} ${esc(S.bid||'')}, tilikausi ${fd(S.start)}–${fd(S.end)}</h3><h3>Tuotot</h3><table>${acc('I',-1)}</table><h3>Kulut</h3><table>${acc('X',1)}</table>
+ <h3>Verotettava tulo</h3><table>${tr('Kirjanpidon tulos ennen tuloveroja',d.ennen)}${tr('Lisätään: edustuskuluista vähennyskelvoton puolet',t.half)}${tr('Verotettava tulo (arvio)',t.taxable)}${tr('Yhteisövero '+t.rate+' % (arvio)',t.tax)}${tr('Maksetut ennakot (tili 1760, saldo)',balances(null,S.end)['1760']||0)}</table>
+ <h3>Varat ja velat</h3><table>${tr('Koneet ja kalusto',d.koneet)}${tr('Saamiset',d.saam)}${tr('Rahat ja pankkisaamiset',d.rahat)}${tr('Pitkäaikaiset velat',d.pitka)}${tr('Lyhytaikaiset velat',d.lyhyt)}</table>`;
+}
+views.tax=()=>vatCard()+`<div class="card" style="overflow:auto"><h2>Veroilmoituksen 6B aineisto</h2>${taxDoc()}<p><button data-out="tax" class="pri">Tulosta tai tallenna PDF</button></p><p class="mut">Täytä veroilmoitus OmaVerossa näiden lukujen avulla ja liitä tilinpäätös. Määräaika on 4 kuukautta tilikauden päättymisestä. Aiempien vuosien tappioita, osinkoja ja muita erikoistilanteita ei huomioida.</p></div>`;
+
+/* ---------- tilinpäätöskirjaukset ja tase-erittelyt ---------- */
+function yearEnd(){
+ const b=balances(S.start,S.end),e=balances(null,S.end),koneet=e['1100']||0,t=taxData();
+ const dep=b['6900']||koneet<=0?0:koneet<=120000?koneet:Math.round(koneet*.25);
+ return{dep,tax:Math.max(0,t.tax-t.booked)};
+}
+function specDoc(){
+ const e=balances(null,S.end),all=rows().filter(r=>r.date<=S.end&&r.eur!=null);
+ return `<h2>${esc(S.name||'')}: tase-erittelyt ${fd(S.end)}</h2>`+Object.keys(ACC).filter(a=>'AEL'.includes(ACC[a][1])&&e[a]).map(a=>{
+  const sign=ACC[a][1]==='A'?1:-1;let items;
+  if(a==='1910')items='<tr><td>Saldo täsmäytetään pankin tiliotteeseen, joka liitetään erittelyyn.</td><td></td></tr>';
+  else if(a==='1700'){const open=(S.inv||[]).filter(i=>i.date<=S.end&&openSum(i)>0);const listed=open.reduce((s,i)=>s+openSum(i),0);items=open.map(i=>`<tr><td>Lasku ${esc(i.no)}, ${esc(i.cust.name)}, ${fd(i.date)}</td><td class="n">${eur(openSum(i))}</td></tr>`).join('')+(listed!==e[a]?`<tr><td>Muut erät</td><td class="n">${eur(e[a]-listed)}</td></tr>`:'')}
+  else items=all.flatMap(r=>lines(r).filter(l=>l[0]===a).map(([,d,c])=>`<tr><td>${fd(r.date)} ${esc([r.who,r.text].filter(Boolean).join(' '))}</td><td class="n">${eur(sign*(d-c))}</td></tr>`)).join('');
+  return `<h3>${a} ${esc(ACC[a][0])}</h3><table>${items}<tr><th>Saldo</th><th class="n">${eur(sign*e[a])}</th></tr></table>`}).join('')+'<p>Laatijan allekirjoitus ja päiväys: ______________________________</p>';
+}
+const fsBase=views.fs;
+views.fs=()=>{const y=yearEnd();return `<div class="card"><h2>Tilinpäätöskirjaukset</h2><div class="row">${y.dep?`<button data-book="dep">Kirjaa poisto ${eur(y.dep)}</button>`:''}${y.tax?`<button data-book="tax">Kirjaa tulovero ${eur(y.tax)}</button>`:''}${!y.dep&&!y.tax?'<span class="mut">Ei ehdotettavia kirjauksia.</span>':''}</div><p class="mut">Poisto on 25 % koneiden ja kaluston saldosta (enintään 1 200 € saldo kerralla). Kirjaa vero vasta, kun muut kirjaukset on tehty.</p></div>`+fsBase()+`<div class="card" style="overflow:auto"><details><summary>Tase-erittelyt</summary>${specDoc()}</details><p><button data-out="spec">Tulosta tase-erittelyt</button></p></div>`};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.out){$('print').innerHTML=t.dataset.out==='tax'?taxDoc():specDoc();window.print()}
+ if(t.dataset.book){
+  if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Vahvista kirjaus';return}
+  const y=yearEnd(),k=t.dataset.book,a=y[k];if(!a)return;const id='ye-'+k+'-'+Date.now();
+  save([add({manual:true,id,key:id,date:S.end,debit:k==='dep'?'6900':'9900',credit:k==='dep'?'1100':'2965',eur:a,text:k==='dep'?'Poisto 25 %':'Tilikauden tulovero'})]);$('msg').textContent='Kirjattu';render();
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id==='vp'){S.vatPeriod=e.target.value;save([],true);render()}});
+
+/* ---------- yrittäjän velvoitteet ---------- */
+function duties(){
+ const m=n=>plus(S.end,n);
+ return[
+ ['Juoksevasti',[
+  ['book','Vie tiliote ja tositteet kirjanpitoon vähintään kuukausittain','Tositteet säilytetään 6 vuotta, tilinpäätös ja kirjanpito 10 vuotta.'],
+  ['vatreg','Ilmoittaudu alv-rekisteriin, kun myynti vaatii sitä','Raja on 20 000 € kalenterivuodessa.','https://www.yrittajat.fi/tietopankki/verot-ja-talous/arvonlisavero/'],
+  ['vat','Anna ALV-ilmoitus ja maksa vero','Kuukausi- ja neljännesvuosikaudella 12. päivä toisena kuukautena kauden jälkeen, vuosikaudella helmikuun lopussa.','https://vero.fi/yritykset-ja-yhteisot/verot-ja-maksut/arvonlisaverotus/arvonlisaveron-maksuohjeet/'],
+  ['pre','Tarkista, että ennakkovero vastaa tulosta','Muutos haetaan OmaVerossa.','https://www.vero.fi/yritykset-ja-yhteisot/tietoa-yritysverotuksesta/tuloverotus/osakeyhtio-ja-osuuskunta/']]],
+ ['Tilikauden jälkeen',[
+  ['fs','Laadi ja allekirjoita tilinpäätös ja tase-erittelyt','Viimeistään '+m(4)+'.','https://www.vero.fi/yritykset-ja-yhteisot/perustaminen-ja-muutokset/uusi-yritys/kirjanpito-tilikausi-verokausi/'],
+  ['6b','Anna veroilmoitus 6B liitteineen','Viimeistään '+m(4)+'.','https://vero.fi/yritykset-ja-yhteisot/verot-ja-maksut/osakeyhtio-ja-osuuskunta/veroilmoitus/'],
+  ['agm','Pidä varsinainen yhtiökokous ja tee pöytäkirja','Viimeistään '+m(6)+'.'],
+  ['prh','Varmista tilinpäätös kaupparekisteriin','Viimeistään '+m(8)+'.','https://vero.fi/yritykset-ja-yhteisot/verot-ja-maksut/osakeyhtio-ja-osuuskunta/ilmoittamisen-ohje/tilinpaatostietojen-ilmoittaminen-usein-kysyttya/'],
+  ['aud','Tarkista, tarvitaanko tilintarkastaja','Rajat: tase 100 000 €, liikevaihto 200 000 €, 3 henkilöä. Katso myös yhtiöjärjestys.','https://data.finlex.fi/api/media/statute/98508/mainPdf/main.pdf']]],
+ ['Jos maksat palkkaa tai työskentelet itse',[
+  ['yel','Ota YEL-vakuutus, jos ehdot täyttyvät','Yli 30 % omistus (perheen kanssa yli 50 %) johtavassa asemassa, toiminta vähintään 4 kk, työtulo vähintään 9 423 €/v (2026). Määräaika 6 kk aloittamisesta.','https://www.etk.fi/wp-content/uploads/2026/01/yrittajan-elaketurvan-abc-2026.pdf'],
+  ['inc','Ilmoita palkat tulorekisteriin','Yleensä 5 päivän kuluessa maksupäivästä.','https://www.vero.fi/tulorekisteri/'],
+  ['ins','Hoida työntekijöiden eläke- ja tapaturmavakuutukset','Koskee palkanmaksajaa.']]],
+ ['Yhtiön tiedot',[
+  ['reg','Ilmoita muutokset kaupparekisteriin','Esimerkiksi toimiala, hallitus, nimi ja osoite.'],
+  ['own','Pidä tosiasialliset edunsaajat ajan tasalla PRH:ssa',''],
+  ['lic','Tarkista toimialan luvat ja rekisteröinnit','Esimerkiksi terveyspalvelut ovat valvottua toimintaa.'],
+  ['gdpr','Laadi tietosuojaseloste, jos käsittelet henkilötietoja','']]]];
+}
+views.todo=()=>{const c=(S.checks||{})[S.end]||{};return `<p class="mut">Muistilista tilikaudelle ${fd(S.start)}–${fd(S.end)}. Se ei välttämättä kata kaikkia toimialasi velvollisuuksia.</p>`+duties().map(([h,l])=>`<div class="card"><h2>${h}</h2>${l.map(([id,t,d,u])=>`<p><label><input type="checkbox" data-check="${id}"${c[id]?' checked':''}> ${esc(t)}</label><br><small>${esc(d)}${u?` <a href="${u}" target="_blank" rel="noopener">Lähde</a>`:''}</small></p>`).join('')}</div>`).join('')};
+document.addEventListener('change',e=>{const id=e.target.dataset.check;if(!id)return;S.checks=S.checks||{};(S.checks[S.end]=S.checks[S.end]||{})[id]=e.target.checked;save([],true)});
+(function(){
+ try{const t=localStorage.getItem(KEY);if(t){const j=JSON.parse(t);if(!valid(j))throw 0;S={...S,...j.S};M=j.M;S.customers=S.customers||[];S.inv=S.inv||[]}ready=true;status('Valmis')}
+ catch{status('⚠️ Tallennettuja tietoja ei voitu lukea. Niitä ei ole muutettu. Palauta varmuuskopio Asetuksista.');tab='set';ready=true;$('imp').disabled=true}
+ render();
+})();
+addEventListener('storage',e=>{if(e.key===KEY)location.reload()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('label.btn')){e.preventDefault();e.target.querySelector('input').click()}});
+</script>
+</body>
+</html>
