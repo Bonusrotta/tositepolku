@@ -56,7 +56,22 @@ const ACC={
 '2400':['Lainat osakkaalta','L'],'2870':['Ostovelat','L'],'2920':['Palkkaverovelat','L'],'2939':['Alv-velka','L'],
 '3000':['Terveydenhuoltopalvelut (alv-veroton)','I',0],'3010':['Muu myynti 25,5 %','I',25.5],'3020':['Muu myynti 13,5 %','I',13.5],'3030':['Muu veroton myynti','I',0],'3600':['Korko- ja muut tuotot','I',0],
 '4000':['Ostot ja alihankinta','X',25.5],'5000':['Palkat','X',0],'5200':['Eläke- ja sivukulut (ml. YEL)','X',0],'6800':['Koneet ja ohjelmistot','X',25.5],'7000':['Toimitilakulut','X',25.5],'7200':['Puhelin ja netti','X',25.5],'7400':['Matkakulut','X',0],'7600':['Edustuskulut','X',0],'7700':['Vakuutukset','X',0],'7800':['Koulutus ja kirjallisuus','X',25.5],'8500':['Pankki- ja maksukulut','X',0],'8600':['Muut liikekulut','X',25.5],'6900':['Poistot','X',0],'9900':['Tuloverot','X',0],'2960':['Siirtovelat','L'],'2965':['Verovelat','L'],'9400':['Korkokulut','X',0]};
-const RULES=[[/wise charges|fee-|charge for|palvelumaksu/i,'8500'],[/vero.?hallinto|skatteförvalt/i,'1998'],[/elisa|telia|\bdna\b/i,'7200'],[/google|microsoft|apple\.com|github|anthropic|openai|adobe|dropbox/i,'6800'],[/\bvr\b|finnair|\bhsl\b|taxi|taksi|uber|parking|pysäk/i,'7400'],[/vakuutus|pohjola|lähitapiola|\bif\b/i,'7700'],[/\bconverted\b|muunnettu|vaihdettu/i,'1999']];
+/* sääntölista: [haku, tili, alv-% kotimaiselle ostolle, koskee tulevaa rahaa] */
+const RULES=[
+ [/vero.?hallinto|skatteförvalt/i,'1998'],
+ [/\bconverted\b|muunnettu|vaihdettu/i,'1999'],
+ [/talletuskorko|hyvityskorko|korkotuotto/i,'3600',0,true],
+ [/wise charges|fee-|charge for|palvelumaksu|palveluhinnasto|tilinhoito|kortin kuukausimaksu/i,'8500'],
+ [/viivästyskorko|korkokulu|lainan korko/i,'9400'],
+ [/työeläke|eläkevakuutus|\byel\b|\btyel\b|ilmarinen|\bvarma\b/i,'5200'],
+ [/vakuutus|lähitapiola|fennia|\bif vahinko/i,'7700'],
+ [/\belisa\b|\btelia\b|\bdna\b|moi mobiili/i,'7200',25.5],
+ [/google|microsoft|apple\.com|github|anthropic|openai|adobe|dropbox|zoom\.us|\bslack\b|\bnotion\b|\bcanva\b|amazon web services/i,'6800'],
+ [/\bvr\b|finnair|norwegian air|\bhsl\b|nysse|\bföli\b|taksi|\btaxi\b|\buber\b(?! *eats)|\bbolt\.eu|easypark|parkman|europark|aimo park|pysäk|parking|\bneste\b|\bst1\b|teboil|\bshell\b|\babc\b/i,'7400'],
+ [/vuokra|\bhelen\b|fortum|vattenfall|sähkölasku/i,'7000'],
+ [/adlibris|kirjakauppa|koulutus|seminaari|\bkurssi/i,'7800'],
+ [/\bposti\b|\bprh\b|patentti- ja rekisteri|kauppakamari|suomen yrittäjät|toimistotarvike|\bstaples\b/i,'8600']
+];
 const Y=new Date().getFullYear();
 let S={start:Y+'-01-01',end:Y+'-12-31',vat:false,name:'',rules:{}},M={},ready=false,tab='sum',filter='all';
 const $=i=>document.getElementById(i);
@@ -78,7 +93,11 @@ function valid(j){
  const d=x=>typeof x==='string'&&isoDate(x)===x;
  return j&&j.M&&j.S&&d(j.S.start)&&d(j.S.end)&&Object.keys(j.M).every(k=>/^\d{4}-\d\d$/.test(k))&&Object.values(j.M).flat().every(r=>d(r.date)&&(r.manual?ACC[r.debit]&&ACC[r.credit]:ACC[r.acc]));
 }
-function add(r){const k=r.date.slice(0,7);(M[k]||(M[k]=[])).push(r);return k}
+function nextNo(date){const y=date.slice(0,4);S.seq=S.seq||{};
+ const used=Object.values(M).flat().reduce((m,x)=>x.no&&x.no.startsWith(y+'-')?Math.max(m,Number(x.no.slice(5))||0):m,0);
+ S.seq[y]=Math.max(S.seq[y]||0,used)+1;return y+'-'+String(S.seq[y]).padStart(3,'0')}
+function numberAll(){for(const r of rows())if(!r.no)r.no=nextNo(r.date)}
+function add(r){if(!r.no)r.no=nextNo(r.date);const k=r.date.slice(0,7);(M[k]||(M[k]=[])).push(r);return k}
 
 /* kirjaukset */
 function split(r){const a=ACC[r.acc];const v=S.vat&&a&&(a[1]==='I'||a[1]==='X')?Number(r.vat||0):0;const t=Math.abs(r.eur);const tax=Math.round(t*v/(100+v));return{net:t-tax,tax}}
@@ -99,7 +118,7 @@ function guess(r){
  const key=r.who.toLowerCase().trim(),dir=r.eur==null?r.orig:r.eur;
  const learned=S.rules[(dir>0?'+':'-')+key];if(learned)return{...learned,sure:true};
  const text=r.who+' '+r.text+' '+r.id;
- for(const [re,a] of RULES)if(re.test(text))return{acc:a,vat:0,sure:false};
+ for(const [re,a,vat,inc] of RULES)if((a==='1998'||a==='1999'||(dir>0)===!!inc)&&re.test(text))return{acc:a,vat:vat||0,sure:false};
  return{acc:'1998',vat:0,sure:false};
 }
 
@@ -157,7 +176,7 @@ $('imp').onchange=async ev=>{
   for(const file of ev.target.files){
    const t=await readText(file),list=t.trimStart().startsWith('<')?fromCAMT(t):fromCSV(t);
    const old=rows().filter(r=>!r.manual),seen=new Set(old.map(r=>r.key));
-   for(const r of list){
+   for(const r of list.sort((a,b)=>String(a.date).localeCompare(String(b.date)))){
     if(!r.date||!Number.isFinite(r.orig)||!r.orig){bad++;continue}
     r.key=[r.id,r.ccy,r.orig,r.date].join('|');
     if((r.id&&seen.has(r.key))||old.some(o=>o.src!==r.src&&o.date===r.date&&o.orig===r.orig&&o.ccy===r.ccy)){dup++;continue}
@@ -200,20 +219,20 @@ sum(){
 tx(){
  let l=rows().filter(x=>!x.manual).reverse();if(filter==='open')l=l.filter(x=>!x.ok||x.eur==null);
  return `<div class="row"><select id="flt" aria-label="Suodatin"><option value="all">Kaikki</option><option value="open"${filter==='open'?' selected':''}>Vain tarkistettavat</option></select><span class="mut">Kun vaihdat tilin, saman vastapuolen tarkistamattomat tapahtumat päivittyvät.</span></div>
- ${l.map(r=>`<div class="card" data-k="${esc(r.key)}"><div class="row" style="justify-content:space-between"><b>${esc(r.who||'(ei nimeä)')}</b><b>${(r.orig/100).toLocaleString('fi-FI',{minimumFractionDigits:2})} ${esc(r.ccy)}</b></div><small>${fd(r.date)} · ${esc(r.text)}</small>
+ ${l.map(r=>`<div class="card" data-k="${esc(r.key)}"><div class="row" style="justify-content:space-between"><b>${esc(r.who||'(ei nimeä)')}</b><b>${(r.orig/100).toLocaleString('fi-FI',{minimumFractionDigits:2})} ${esc(r.ccy)}</b></div><small>Tosite ${esc(r.no)} · ${fd(r.date)} · ${esc(r.text)}</small>
  <div class="row" style="margin-top:6px"><select data-f="acc" aria-label="Tili">${opts(r.acc)}</select>
  ${S.vat&&'IX'.includes(ACC[r.acc][1])?`<select data-f="vat" aria-label="Alv">${[0,10,13.5,14,25.5].map(v=>`<option value="${v}"${v==r.vat?' selected':''}>alv ${String(v).replace('.',',')} %</option>`).join('')}</select>`:''}
  ${S.vat&&r.orig<0&&(ACC[r.acc][1]==='X'||r.acc==='1100')?`<select data-f="rc" aria-label="Käännetty alv"><option value="">Ei käännettyä alvia</option><option value="eu"${r.rc==='eu'?' selected':''}>Palvelu muusta EU-maasta</option><option value="non"${r.rc==='non'?' selected':''}>Palvelu EU:n ulkopuolelta</option></select>`:''}
  ${r.ccy!=='EUR'?`<input data-f="eur" inputmode="decimal" size="10" placeholder="Euroina" aria-label="Euromäärä" value="${r.eur==null?'':(Math.abs(r.eur)/100).toFixed(2)}">`:''}
  ${r.acc==='1700'&&r.orig>0?`<select data-f="inv" aria-label="Lasku"><option value="">Valitse lasku</option>${S.inv.filter(i=>!i.void&&(openSum(i)>0||i.no===r.inv)).map(i=>`<option value="${esc(i.no)}"${i.no===r.inv?' selected':''}>${esc(i.no+' '+i.cust.name)}</option>`).join('')}</select>`:''}
- <input data-f="receipt" size="18" placeholder="Tositteen nimi/nro" aria-label="Tosite" value="${esc(r.receipt)}">
+ <input data-f="receipt" size="18" placeholder="Kuitin tiedostonimi tai nro" aria-label="Tosite" value="${esc(r.receipt)}">
  ${r.ok?'<small>✓ tarkistettu</small>':'<button data-ok>Hyväksy</button>'}</div></div>`).join('')||'<div class="card mut">Ei tapahtumia. Tuo tiliote yllä olevasta napista.</div>'}`;
 },
 man(){
  const l=rows().filter(x=>x.manual).reverse();
  return `<div class="card"><h2>Muistiotosite</h2><p class="mut">Avoimet laskut, alkusaldot, poistot, palkkaverot ja muut kirjaukset, joita tiliote ei kerro. Avoin myyntilasku: debet 1700, kredit myyntitili. Kun maksu näkyy tiliotteella, valitse sille tili 1700.</p>
  <form id="mf" class="row"><input type="date" name="date" required aria-label="Päivä"><select name="debit" aria-label="Debet">${opts('1700')}</select><select name="credit" aria-label="Kredit">${opts('3000')}</select><input name="amt" inputmode="decimal" placeholder="Summa €" required><input name="text" placeholder="Selite" required><button class="pri">Kirjaa</button></form></div>
- <div class="card"><table>${l.map(r=>`<tr><td>${fd(r.date)}<br><small>${esc(r.text)}</small></td><td>D ${r.debit} / K ${r.credit}</td><td class="n">${eur(r.eur)}</td><td>${r.inv?'':`<button data-del="${esc(r.key)}">Poista</button>`}</td></tr>`).join('')||'<tr><td class="mut">Ei muistiotositteita</td></tr>'}</table></div>`;
+ <div class="card"><table>${l.map(r=>`<tr><td>${esc(r.no)} · ${fd(r.date)}<br><small>${esc(r.text)}</small></td><td>D ${r.debit} / K ${r.credit}</td><td class="n">${eur(r.eur)}</td><td>${r.inv?'':`<button data-del="${esc(r.key)}">Poista</button>`}</td></tr>`).join('')||'<tr><td class="mut">Ei muistiotositteita</td></tr>'}</table></div>`;
 },
 rep(){
  const b=balances(S.start,S.end),r=result(b),e=balances(null,S.end),prev=result(balances(null,new Date(Date.parse(S.start)-864e5).toISOString().slice(0,10))).p;
@@ -273,8 +292,8 @@ async function download(kind){
  let data,name;
  if(kind==='backup'){data=JSON.stringify({S,M});name='kirjanpito-varmuuskopio.json'}
  else{
-  const out=[];let n=0;for(const r of rows()){if(r.date<S.start||r.date>S.end||r.eur==null)continue;n++;for(const [a,d,c] of lines(r))out.push([n,r.date,a,ACC[a][0],[r.who,r.text].filter(Boolean).join(' '),num(d),num(c),r.receipt||''])}
-  if(kind==='ledger')out.sort((x,y)=>x[2].localeCompare(y[2])||x[0]-y[0]);
+  const out=[];for(const r of rows()){if(r.date<S.start||r.date>S.end||r.eur==null)continue;for(const [a,d,c] of lines(r))out.push([r.no,r.date,a,ACC[a][0],[r.who,r.text].filter(Boolean).join(' '),num(d),num(c),r.receipt||''])}
+  if(kind==='ledger')out.sort((x,y)=>x[2].localeCompare(y[2])||String(x[0]).localeCompare(String(y[0]),'fi',{numeric:true}));
   data='\uFEFF'+[['Tosite','Päivä','Tili','Tilin nimi','Selite','Debet','Kredit','Liite'],...out].map(r=>r.map(cell).join(';')).join('\r\n');
   name=(kind==='ledger'?'paakirja':'paivakirja')+'-'+S.end.slice(0,4)+'.csv';
  }
@@ -334,7 +353,7 @@ views.cus=function(){
 };
 views.exp=function(){
  const l=rows().filter(x=>!x.manual&&x.orig<0&&ACC[x.acc][1]==='X').reverse();
- return `<div class="card"><h2>Kulut ja tositteet</h2><table>${l.map(r=>`<tr data-k="${esc(r.key)}"><td><b>${esc(r.who)}</b><br><small>${fd(r.date)} · ${esc(ACC[r.acc][0])}</small></td><td class="n">${r.eur==null?'? €':eur(-r.eur)}</td><td><input data-f="receipt" aria-label="Tosite" placeholder="Tositteen nimi/nro" value="${esc(r.receipt)}"></td></tr>`).join('')||'<tr><td class="mut">Ei kuluja. Tuo tiliote.</td></tr>'}</table></div>`;
+ return `<div class="card"><h2>Kulut ja tositteet</h2><table>${l.map(r=>`<tr data-k="${esc(r.key)}"><td><b>${esc(r.who)}</b><br><small>Tosite ${esc(r.no)} · ${fd(r.date)} · ${esc(ACC[r.acc][0])}</small></td><td class="n">${r.eur==null?'? €':eur(-r.eur)}</td><td><input data-f="receipt" aria-label="Tosite" placeholder="Kuitin tiedostonimi tai nro" value="${esc(r.receipt)}"></td></tr>`).join('')||'<tr><td class="mut">Ei kuluja. Tuo tiliote.</td></tr>'}</table></div>`;
 };
 views.tax=function(){
  const b=balances(S.start,S.end),r=result(b),rate=Number(S.end.slice(0,4))>=2027?18:20,taxable=r.p+(b['9900']||0)+Math.round((b['7600']||0)/2);
@@ -600,6 +619,7 @@ duties=function(){
 };
 const oyRender=render;
 render=function(){
+ numberAll();
  if(isTmi()&&tab==='fs')tab='tax';
  oyRender();
  if(isTmi())document.querySelector('nav [data-tab=fs]')?.remove();
