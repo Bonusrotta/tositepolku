@@ -65,6 +65,7 @@ nav{display:none;position:fixed;inset:56px 0 0 0;background:var(--side);padding:
 h1{font-size:28px}.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.kpi .card{padding:14px}
 .trail{grid-template-columns:1fr}.trail li::before{top:0;bottom:0;left:10px;right:auto;width:2px;height:auto}.trail li:first-child::before{left:10px;top:12px}.trail li:last-child::before{right:auto;bottom:calc(100% - 12px)}.trail button{display:grid;grid-template-columns:34px auto;padding:6px 0}.trail i{margin:0;grid-row:span 2;align-self:center}
 .quick{grid-template-columns:1fr auto}.quick select{grid-column:1/-1}.chart{gap:2px}.chart small{font-size:10px}}
+.grp .fold{display:flex;align-items:center;gap:8px;width:100%;color:#b9f53c;font-weight:700;text-align:left}.grp .fold span{flex:1}.grp .fold b{width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);margin-right:4px}.grp.open .fold b{transform:rotate(45deg)}.grp.open .fold em{display:none}.grp .sub{display:none;flex-direction:column;gap:1px;padding-left:12px}.grp.open .sub{display:flex}
 </style>
 <style>a.brand{color:inherit;text-decoration:none}.home{color:#aab6ac;font-size:14px;padding:0 10px}nav button{padding:4px 10px}nav{gap:10px}@media(max-width:760px){.home{display:none}}</style></head>
 <body>
@@ -748,7 +749,7 @@ function trail(){
  if(S.vat){const q=vatPeriods().find(q=>q.due>=today());vat=['ALV',q?`${q.label}: eräpäivä ${fd(q.due)}`:'Katso luvut','vat','']}
  const s=[['Tuo tiliote',imported?imported+' tapahtumaa':'Aloita tästä','tx',imported?'done':'now'],
   ['Tarkista',!imported?'Ehdotukset valmiina tuonnin jälkeen':p?p+' odottaa':'Kaikki käsitelty','tx',!imported?'':p?'now':'done'],
-  ['Liitä kuitit',!imported?'Jokaiselle kululle':m?m+' puuttuu':'Kaikki tallessa','exp',!imported?'':m?(p?'':'now'):'done'],
+  ['Liitä kuitit',!imported?'Jokaiselle kululle':m?m+' puuttuu':p?'Tarkista ensin tapahtumat':'Kaikki tallessa','exp',!imported?'':p?'':m?'now':'done'],
   vat,['Ilmoita',isTmi()?'Veroilmoitus 5':'Veroilmoitus 6B','tax','']];
  return `<ol class="trail">${s.map(([n,t,k,c])=>`<li class="${c}"><button data-tab="${k}"><i></i><b>${n}</b><small>${t}</small></button></li>`).join('')}</ol>`;
 }
@@ -770,14 +771,28 @@ views.sum=()=>{
  <div class="split">${bigChart()}<div class="card tasks"><h2>Seuraavat tehtävät</h2>${todo.map(([t,v])=>`<button data-tab="${v}">${esc(t)}</button>`).join('')||'<p class="mut">Kaikki kunnossa.</p>'}</div></div>
  ${quick.length?`<div class="card"><div class="row between"><h2>Käsittele tässä</h2><button data-tab="tx">Kaikki ${p.length}</button></div>${quick.map(x=>`<div class="quick" data-k="${esc(x.key)}"><div><b>${esc(x.who)}</b><small>${fd(x.date)}, tosite ${esc(x.no)}</small></div><span class="n">${eur(x.eur)}</span><select data-f="acc" aria-label="Tili">${opts(x.acc)}</select>${x.acc==='1998'?'<small>Valitse tili</small>':'<button data-ok class="pri">Hyväksy</button>'}</div>`).join('')}</div>`:''}`;
 };
+const FOLD='tositepolku-valikko';
+let openGrp=new Set(),lastTab=null;
+try{openGrp=new Set(JSON.parse(localStorage.getItem(FOLD)||'[]'))}catch(e){}
+const saveFold=()=>{try{localStorage.setItem(FOLD,JSON.stringify([...openGrp]))}catch(e){}};
 const groupedRender=render;
 render=function(){
  groupedRender();
  const p=ready?pendingTx().length:0,m=ready?rows().filter(missing).length:0,badge={tx:p,exp:m};
- $('nav').innerHTML=navGroups().map(([g,i,l])=>`<div class="grp">${g?`<p>${icon(i)}${g}</p>`:''}${l.map(([k,n])=>`<button data-tab="${k}"${k===tab?' class="on" aria-current="page"':''}>${n}${badge[k]?`<em>${badge[k]}</em>`:''}</button>`).join('')}</div>`).join('');
+ if(tab!==lastTab){const cur=NAV.find(g=>g[2].some(x=>x[0]===tab));if(cur&&cur[0]){openGrp.add(cur[0]);saveFold()}lastTab=tab}
+ $('nav').innerHTML=navGroups().map(([g,i,l])=>{
+  const items=l.map(([k,n])=>`<button data-tab="${k}"${k===tab?' class="on" aria-current="page"':''}>${n}${badge[k]?`<em>${badge[k]}</em>`:''}</button>`).join('');
+  if(!g)return `<div class="grp">${items}</div>`;
+  const o=openGrp.has(g),n=l.some(x=>x[0]==='tx')?p:0;
+  return `<div class="grp${o?' open':''}"><button type="button" class="fold" data-grp="${g}" aria-expanded="${o}">${icon(i)}<span>${g}</span>${n?`<em>${n}</em>`:''}<b aria-hidden="true"></b></button><div class="sub">${items}</div></div>`}).join('');
  $('title').textContent=NAV.flatMap(g=>g[2]).find(x=>x[0]===tab)[1];
  document.body.classList.remove('menu');
 };
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-grp]');if(!b)return;
+ const g=b.dataset.grp,o=!openGrp.has(g);o?openGrp.add(g):openGrp.delete(g);saveFold();
+ b.parentNode.classList.toggle('open',o);b.setAttribute('aria-expanded',o);
+});
 (function(){
  const b=document.createElement('button');b.type='button';b.className='burger';b.textContent='Valikko';
  b.onclick=()=>document.body.classList.toggle('menu');document.querySelector('aside').append(b);
